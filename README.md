@@ -12,3 +12,11 @@
 - [x] Pembuatan Flow Diagram untuk menggambarkan alur proses setiap fitur.
 - [x] Pembuatan Activity Diagram untuk menggambarkan interaksi aktor, aplikasi, dan database.
 - [x] Evaluasi konsistensi antar diagram.
+
+## Meeting 12
+- [x] Finalisasi dokumen Software Requirements Specification (SRS) Krona.
+- [x] Penyusunan dan penyesuaian kebutuhan fungsional untuk lima fitur utama Krona.
+- [x] Penyusunan Performance Requirements dan Security Requirements.
+- [x] Penyusunan Software Quality Attributes.
+- [x] Penyusunan Kamus Data berdasarkan entitas dan atribut pada RAT.
+- [x] Pemeriksaan konsistensi antara SRS, ERD, RAT, Use Case Diagram, Flow Diagram, dan Activity Diagram.
