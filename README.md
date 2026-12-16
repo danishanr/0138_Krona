@@ -20,3 +20,9 @@
 - [x] Penyusunan Software Quality Attributes.
 - [x] Penyusunan Kamus Data berdasarkan entitas dan atribut pada RAT.
 - [x] Pemeriksaan konsistensi antara SRS, ERD, RAT, Use Case Diagram, Flow Diagram, dan Activity Diagram.
+
+### Meeting 13
+- [x] Inisialisasi proyek backend REST API menggunakan Node.js dan Express.js.
+- [x] Konfigurasi koneksi basis data MySQL dengan Sequelize ORM sesuai skema pada SRS.
+- [x] Pembuatan enam model entitas utama (`pengguna`, `tekanan_darah`, `gejala`, `kontrol_dokter`, `obat`, dan `gaya_hidup`) beserta relasi antar tabel.
+- [x] Sinkronisasi struktur tabel ke database `krona_db` dan pengujian endpoint dasar server.
