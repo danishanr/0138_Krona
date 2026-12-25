@@ -9,12 +9,14 @@ import com.example.a0138_krona.di.AppContainer
 import com.example.a0138_krona.ui.session.SessionViewModel
 import com.example.a0138_krona.ui.auth.LoginViewModel
 import com.example.a0138_krona.ui.auth.RegisterViewModel
+import com.example.a0138_krona.ui.home.HomeViewModel
 
 object AppViewModelProvider {
     val Factory = viewModelFactory {
         initializer { SessionViewModel(appContainer().authRepository) }
         initializer { LoginViewModel(appContainer().authRepository) }
         initializer { RegisterViewModel(appContainer().authRepository) }
+        initializer { HomeViewModel(appContainer().authRepository) }
     }
 }
 
