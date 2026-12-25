@@ -6,9 +6,12 @@ import com.example.a0138_krona.data.local.tokenDataStore
 import com.example.a0138_krona.data.remote.ApiClient
 import com.example.a0138_krona.data.repository.AuthRepository
 import com.example.a0138_krona.data.repository.DefaultAuthRepository
+import com.example.a0138_krona.data.repository.BloodPressureRepository
+import com.example.a0138_krona.data.repository.DefaultBloodPressureRepository
 
 interface AppContainer {
     val authRepository: AuthRepository
+    val bloodPressureRepository: BloodPressureRepository
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -21,6 +24,13 @@ class DefaultAppContainer(context: Context) : AppContainer {
         DefaultAuthRepository(
             authApi = apiClient.authApi,
             tokenStorage = tokenStorage,
+            json = apiClient.json,
+        )
+    }
+
+    override val bloodPressureRepository: BloodPressureRepository by lazy {
+        DefaultBloodPressureRepository(
+            bloodPressureApi = apiClient.bloodPressureApi,
             json = apiClient.json,
         )
     }
