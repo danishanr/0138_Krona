@@ -1,14 +1,19 @@
 package com.example.a0138_krona.ui.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -22,37 +27,48 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.a0138_krona.ui.AppViewModelProvider
-import com.example.a0138_krona.ui.components.ErrorContent
-import com.example.a0138_krona.ui.components.LoadingContent
+import com.example.a0138_krona.ui.theme.BloodPressureColor
 import com.example.a0138_krona.ui.theme.HeaderShape
 
 @Composable
 fun HomeScreen(
+    onBloodPressureClick: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val user = uiState.user
-    val error = uiState.error
+    val menus = listOf(
+        ModuleMenu(
+            title = "Tekanan Darah",
+            icon = Icons.Outlined.MonitorHeart,
+            color = BloodPressureColor,
+            onClick = onBloodPressureClick,
+        ),
+    )
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .verticalScroll(rememberScrollState())
+            .navigationBarsPadding(),
     ) {
         HomeHeader(
-            nama = user?.nama,
+            nama = uiState.nama,
             isLoggingOut = uiState.isLoggingOut,
             onLogoutClick = viewModel::logout,
         )
-        when {
-            uiState.isLoading -> LoadingContent()
-            error != null -> ErrorContent(message = error, onRetry = viewModel::loadProfile)
-            user != null -> Text(
-                text = "Masuk sebagai ${user.email}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(20.dp),
-            )
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(20.dp),
+        ) {
+            Text("Catatan kesehatan", style = MaterialTheme.typography.titleMedium)
+            // Dua kartu per baris. Kartu yang tersisa sendiri memakai lebar penuh.
+            menus.chunked(2).forEach { rowMenus ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    rowMenus.forEach { menu ->
+                        ModuleCard(menu = menu, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
         }
     }
 }

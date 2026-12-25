@@ -15,6 +15,7 @@ import com.example.a0138_krona.ui.components.LoadingContent
 import com.example.a0138_krona.ui.home.HomeScreen
 import com.example.a0138_krona.ui.session.SessionViewModel
 import kotlinx.serialization.Serializable
+import com.example.a0138_krona.ui.bloodpressure.BloodPressureListScreen
 
 @Serializable
 data object LoginRoute
@@ -25,6 +26,8 @@ data object RegisterRoute
 @Serializable
 data object HomeRoute
 
+@Serializable
+data object BloodPressureListRoute
 private const val MESSAGE_KEY = "message"
 
 @Composable
@@ -64,7 +67,16 @@ fun KronaNavHost(
             )
         }
         composable<HomeRoute> {
-            HomeScreen()
+            HomeScreen(
+                onBloodPressureClick = {
+                    navController.navigate(BloodPressureListRoute) { launchSingleTop = true }
+                },
+            )
+        }
+        composable<BloodPressureListRoute> {
+            BloodPressureListScreen(
+                onBackClick = { navController.popBackStack(HomeRoute, inclusive = false) },
+            )
         }
     }
 }

@@ -3,7 +3,6 @@ package com.example.a0138_krona.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.a0138_krona.data.remote.ApiResult
-import com.example.a0138_krona.data.remote.dto.UserDto
 import com.example.a0138_krona.data.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,9 +11,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class HomeUiState(
-    val user: UserDto? = null,
-    val isLoading: Boolean = true,
-    val error: String? = null,
+    val nama: String? = null,
     val isLoggingOut: Boolean = false,
 )
 
@@ -27,18 +24,12 @@ class HomeViewModel(private val authRepository: AuthRepository) : ViewModel() {
         loadProfile()
     }
 
-    fun loadProfile() {
-        _uiState.update { it.copy(isLoading = true, error = null) }
+    // Nama hanya pelengkap sapaan, jadi kegagalannya tidak menghalangi menu.
+    private fun loadProfile() {
         viewModelScope.launch {
             val result = authRepository.getProfile()
-            _uiState.update {
-                when (result) {
-                    is ApiResult.Success -> it.copy(isLoading = false, user = result.data)
-                    is ApiResult.Failure -> it.copy(
-                        isLoading = false,
-                        error = result.error.message,
-                    )
-                }
+            if (result is ApiResult.Success) {
+                _uiState.update { it.copy(nama = result.data.nama) }
             }
         }
     }
