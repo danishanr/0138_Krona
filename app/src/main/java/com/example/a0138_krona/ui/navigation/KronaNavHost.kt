@@ -1,0 +1,76 @@
+package com.example.a0138_krona.ui.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.a0138_krona.ui.AppViewModelProvider
+import com.example.a0138_krona.ui.auth.LoginScreen
+import com.example.a0138_krona.ui.auth.RegisterScreen
+import com.example.a0138_krona.ui.components.LoadingContent
+import com.example.a0138_krona.ui.home.HomeScreen
+import com.example.a0138_krona.ui.session.SessionViewModel
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object LoginRoute
+
+@Serializable
+data object RegisterRoute
+
+@Serializable
+data object HomeRoute
+
+private const val MESSAGE_KEY = "message"
+
+@Composable
+fun KronaNavHost(
+    sessionViewModel: SessionViewModel = viewModel(factory = AppViewModelProvider.Factory),
+) {
+    val isLoggedIn by sessionViewModel.isLoggedIn.collectAsStateWithLifecycle()
+    val navController = rememberNavController()
+
+    if (isLoggedIn == null) {
+        LoadingContent()
+        return
+    }
+
+    // Saat status login berubah, startDestination berganti dan riwayat layar lama dihapus.
+    NavHost(
+        navController = navController,
+        startDestination = if (isLoggedIn == true) HomeRoute else LoginRoute,
+    ) {
+        composable<LoginRoute> { entry ->
+            val successMessage by entry.savedStateHandle
+                .getStateFlow<String?>(MESSAGE_KEY, null)
+                .collectAsStateWithLifecycle()
+
+            LoginScreen(
+                onRegisterClick = { navController.navigate(RegisterRoute) },
+                successMessage = successMessage,
+                onSuccessMessageShown = { entry.savedStateHandle[MESSAGE_KEY] = null },
+            )
+        }
+        composable<RegisterRoute> {
+            RegisterScreen(
+                onRegistered = {
+                    navController.goBackWithMessage("Pendaftaran berhasil. Silakan masuk.")
+                },
+                onLoginClick = { navController.popBackStack() },
+            )
+        }
+        composable<HomeRoute> {
+            HomeScreen()
+        }
+    }
+}
+
+// Kembali ke layar sebelumnya sambil menitipkan pesan untuk ditampilkan di sana.
+private fun NavController.goBackWithMessage(message: String) {
+    previousBackStackEntry?.savedStateHandle?.set(MESSAGE_KEY, message)
+    popBackStack()
+}

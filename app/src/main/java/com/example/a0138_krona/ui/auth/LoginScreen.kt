@@ -19,17 +19,22 @@ import com.example.a0138_krona.ui.theme.KronaTheme
 @Composable
 fun LoginScreen(
     onRegisterClick: () -> Unit,
+    successMessage: String?,
+    onSuccessMessageShown: () -> Unit,
     viewModel: LoginViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LoginContent(
-        uiState = uiState,
+        uiState = uiState.copy(message = uiState.message ?: successMessage),
         onEmailChange = viewModel::onEmailChange,
         onPasswordChange = viewModel::onPasswordChange,
         onLoginClick = viewModel::login,
         onRegisterClick = onRegisterClick,
-        onMessageShown = viewModel::onMessageShown,
+        onMessageShown = {
+            viewModel.onMessageShown()
+            onSuccessMessageShown()
+        },
     )
 }
 
