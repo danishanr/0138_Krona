@@ -12,7 +12,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.create
 import java.util.concurrent.TimeUnit
-
+import com.example.a0138_krona.data.remote.api.BloodPressureApi
 class ApiClient(
     tokenStorage: TokenStorage,
     private val baseUrl: String = BuildConfig.BASE_URL,
@@ -36,6 +36,8 @@ class ApiClient(
     private val retrofit = createRetrofit(authenticatedClient)
 
     val authApi: AuthApi = retrofit.create()
+
+    val bloodPressureApi: BloodPressureApi = retrofit.create()
 
     private fun createRetrofit(client: OkHttpClient): Retrofit =
         Retrofit.Builder()
