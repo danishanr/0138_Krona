@@ -1,0 +1,126 @@
+package com.example.a0138_krona.ui.bloodpressure
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.a0138_krona.data.remote.dto.BloodPressureDto
+import com.example.a0138_krona.ui.AppViewModelProvider
+import com.example.a0138_krona.ui.components.EmptyContent
+import com.example.a0138_krona.ui.components.ErrorContent
+import com.example.a0138_krona.ui.components.KronaButton
+import com.example.a0138_krona.ui.components.KronaTopBar
+import com.example.a0138_krona.ui.components.LoadingContent
+import com.example.a0138_krona.ui.theme.BloodPressureMedium
+import com.example.a0138_krona.util.formatDateTime
+
+@Composable
+fun BloodPressureListScreen(
+    onBackClick: () -> Unit,
+    viewModel: BloodPressureListViewModel = viewModel(factory = AppViewModelProvider.Factory),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val error = uiState.error
+
+    // Muat ulang setiap kali layar tampil agar perubahan data langsung terlihat.
+    LifecycleResumeEffect(Unit) {
+        viewModel.loadFirstPage()
+        onPauseOrDispose { }
+    }
+
+    Scaffold(
+        topBar = { KronaTopBar(title = "Tekanan Darah", onBackClick = onBackClick) },
+    ) { innerPadding ->
+        val modifier = Modifier.padding(innerPadding)
+        when {
+            uiState.items.isNotEmpty() -> BloodPressureList(
+                uiState = uiState,
+                onLoadMore = viewModel::loadNextPage,
+                modifier = modifier,
+            )
+            uiState.isLoading -> LoadingContent(modifier)
+            error != null -> ErrorContent(error, onRetry = viewModel::loadFirstPage, modifier)
+            else -> EmptyContent("Belum ada data tekanan darah.", modifier)
+        }
+    }
+}
+
+@Composable
+private fun BloodPressureList(
+    uiState: BloodPressureListUiState,
+    onLoadMore: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(
+        contentPadding = PaddingValues(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier.fillMaxSize(),
+    ) {
+        item {
+            Row(
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Riwayat pengukuran", style = MaterialTheme.typography.titleMedium)
+                Text("${uiState.total} data", style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        items(uiState.items, key = { it.idPengukuran }) { BloodPressureItem(it) }
+        if (uiState.error != null) {
+            item { Text(uiState.error, color = MaterialTheme.colorScheme.error) }
+        }
+        if (uiState.hasNextPage) {
+            item {
+                KronaButton("Muat lagi", onClick = onLoadMore, isLoading = uiState.isLoading)
+            }
+        }
+    }
+}
+
+@Composable
+private fun BloodPressureItem(item: BloodPressureDto) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(16.dp),
+        ) {
+            Text("${item.sistolik}/${item.diastolik} mmHg", style = BloodPressureMedium)
+            Text(
+                text = formatDateTime(item.waktu),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (!item.catatan.isNullOrBlank()) {
+                Text(
+                    text = item.catatan,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
