@@ -69,4 +69,5 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.kotlinx.serialization)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
+    implementation(libs.androidx.compose.material.icons.extended)
 }
