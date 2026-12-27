@@ -27,6 +27,12 @@ import com.example.a0138_krona.ui.symptom.SymptomListScreen
 import com.example.a0138_krona.ui.doctorvisit.DoctorVisitDetailScreen
 import com.example.a0138_krona.ui.doctorvisit.DoctorVisitFormScreen
 import com.example.a0138_krona.ui.doctorvisit.DoctorVisitListScreen
+import com.example.a0138_krona.ui.medicine.DoctorVisitPickerScreen
+import com.example.a0138_krona.ui.medicine.MedicineDetailScreen
+import com.example.a0138_krona.ui.medicine.MedicineFormScreen
+import com.example.a0138_krona.ui.medicine.MedicineListScreen
+import com.example.a0138_krona.util.formatDate
+import com.example.a0138_krona.util.parseDate
 
 @Serializable
 data object LoginRoute
@@ -71,6 +77,19 @@ data class DoctorVisitFormRoute(val id: Int? = null)
 
 @Serializable
 data class DoctorVisitDetailRoute(val id: Int)
+
+@Serializable
+data object MedicineListRoute
+
+@Serializable
+data object DoctorVisitPickerRoute
+
+// kontrolDokter hanya teks untuk ditampilkan, misalnya "dr. Andi, 23 Des 2026".
+@Serializable
+data class MedicineFormRoute(val idKontrol: Int, val kontrolDokter: String)
+
+@Serializable
+data class MedicineDetailRoute(val id: Int)
 @Composable
 fun KronaNavHost(
     sessionViewModel: SessionViewModel = viewModel(factory = AppViewModelProvider.Factory),
@@ -118,6 +137,9 @@ fun KronaNavHost(
 
                 onDoctorVisitClick = {
                     navController.navigate(DoctorVisitListRoute) { launchSingleTop = true }
+                },
+                onMedicineClick = {
+                    navController.navigate(MedicineListRoute) { launchSingleTop = true }
                 },
 
                 onPdfReportClick = {
@@ -293,6 +315,70 @@ fun KronaNavHost(
                 onDeleted = { navController.goBackWithMessage("Data berhasil dihapus") },
                 successMessage = successMessage,
                 onSuccessMessageShown = { entry.savedStateHandle[MESSAGE_KEY] = null },
+            )
+        }
+        composable<MedicineListRoute> { entry ->
+            val successMessage by entry.savedStateHandle
+                .getStateFlow<String?>(MESSAGE_KEY, null)
+                .collectAsStateWithLifecycle()
+
+            MedicineListScreen(
+                onBackClick = { navController.popBackStack(HomeRoute, inclusive = false) },
+                onAddClick = {
+                    navController.navigate(DoctorVisitPickerRoute) { launchSingleTop = true }
+                },
+                onItemClick = { id ->
+                    navController.navigate(MedicineDetailRoute(id)) { launchSingleTop = true }
+                },
+                successMessage = successMessage,
+                onSuccessMessageShown = { entry.savedStateHandle[MESSAGE_KEY] = null },
+            )
+        }
+        composable<DoctorVisitPickerRoute> { entry ->
+            val successMessage by entry.savedStateHandle
+                .getStateFlow<String?>(MESSAGE_KEY, null)
+                .collectAsStateWithLifecycle()
+
+            DoctorVisitPickerScreen(
+                onBackClick = {
+                    navController.popBackStack(MedicineListRoute, inclusive = false)
+                },
+                onAddMedicineClick = { visit ->
+                    val tanggal = formatDate(parseDate(visit.tanggal))
+                    navController.navigate(
+                        MedicineFormRoute(visit.idKontrol, "${visit.namaDokter}, $tanggal"),
+                    ) { launchSingleTop = true }
+                },
+                onAddVisitClick = {
+                    navController.navigate(DoctorVisitFormRoute()) { launchSingleTop = true }
+                },
+                successMessage = successMessage,
+                onSuccessMessageShown = { entry.savedStateHandle[MESSAGE_KEY] = null },
+            )
+        }
+        composable<MedicineFormRoute> { entry ->
+            val route = entry.toRoute<MedicineFormRoute>()
+
+            MedicineFormScreen(
+                idKontrol = route.idKontrol,
+                kontrolDokter = route.kontrolDokter,
+                onBackClick = {
+                    navController.popBackStack<MedicineFormRoute>(inclusive = true)
+                },
+                // Lewati halaman pilih kontrol dokter dan kembali ke riwayat obat.
+                onCreated = {
+                    navController.popBackStack<DoctorVisitPickerRoute>(inclusive = true)
+                    navController.currentBackStackEntry?.savedStateHandle
+                        ?.set(MESSAGE_KEY, "Data berhasil ditambahkan")
+                },
+            )
+        }
+        composable<MedicineDetailRoute> { entry ->
+            MedicineDetailScreen(
+                id = entry.toRoute<MedicineDetailRoute>().id,
+                onBackClick = {
+                    navController.popBackStack(MedicineListRoute, inclusive = false)
+                },
             )
         }
     }
