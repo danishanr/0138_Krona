@@ -15,6 +15,9 @@ import com.example.a0138_krona.ui.bloodpressure.BloodPressureFormViewModel
 import com.example.a0138_krona.ui.bloodpressure.BloodPressureDetailViewModel
 import com.example.a0138_krona.ui.bloodpressure.BloodPressureStatsViewModel
 import com.example.a0138_krona.ui.report.PdfReportViewModel
+import com.example.a0138_krona.ui.symptom.SymptomDetailViewModel
+import com.example.a0138_krona.ui.symptom.SymptomFormViewModel
+import com.example.a0138_krona.ui.symptom.SymptomListViewModel
 
 object AppViewModelProvider {
     val Factory = viewModelFactory {
@@ -26,6 +29,9 @@ object AppViewModelProvider {
         initializer { BloodPressureFormViewModel(appContainer().bloodPressureRepository) }
         initializer { BloodPressureDetailViewModel(appContainer().bloodPressureRepository) }
         initializer { BloodPressureStatsViewModel(appContainer().bloodPressureRepository) }
+        initializer { SymptomListViewModel(appContainer().symptomRepository) }
+        initializer { SymptomFormViewModel(appContainer().symptomRepository) }
+        initializer { SymptomDetailViewModel(appContainer().symptomRepository) }
         initializer {
             PdfReportViewModel(
                 authRepository = appContainer().authRepository,
