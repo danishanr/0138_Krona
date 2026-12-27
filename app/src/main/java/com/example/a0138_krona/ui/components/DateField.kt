@@ -1,15 +1,10 @@
 package com.example.a0138_krona.ui.components
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -19,8 +14,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import com.example.a0138_krona.util.formatDate
 import java.time.Instant
 import java.time.LocalDate
@@ -32,32 +25,18 @@ fun DateField(
     value: LocalDate?,
     onValueChange: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     var isPickerOpen by rememberSaveable { mutableStateOf(false) }
 
-    Box(modifier = modifier) {
-        OutlinedTextField(
-            value = value?.let(::formatDate).orEmpty(),
-            onValueChange = {},
-            readOnly = true,
-            singleLine = true,
-            label = { Text(label) },
-            // Ikon hanya tampil saat kosong, agar tanggal tidak terpotong di layar sempit.
-            trailingIcon = if (value == null) {
-                { Icon(Icons.Outlined.CalendarMonth, contentDescription = null) }
-            } else {
-                null
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        // Lapisan transparan di atas field, sehingga menyentuhnya membuka kalender.
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .semantics { contentDescription = "Pilih tanggal, $label" }
-                .clickable { isPickerOpen = true },
-        )
-    }
+    PickerField(
+        label = label,
+        value = value?.let(::formatDate).orEmpty(),
+        icon = Icons.Outlined.CalendarMonth,
+        enabled = enabled,
+        onClick = { isPickerOpen = true },
+        modifier = modifier,
+    )
 
     if (isPickerOpen) {
         KronaDatePickerDialog(
