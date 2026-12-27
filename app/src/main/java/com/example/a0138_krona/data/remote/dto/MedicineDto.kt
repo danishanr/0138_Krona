@@ -11,6 +11,18 @@ enum class MedicineStatus(val label: String) {
 }
 
 @Serializable
+data class MedicineRequest(
+    @SerialName("id_kontrol") val idKontrol: Int,
+    @SerialName("nama_obat") val namaObat: String,
+    val dosis: String,
+    val frekuensi: String,
+    @SerialName("aturan_penggunaan") val aturanPenggunaan: String,
+    @SerialName("tanggal_mulai") val tanggalMulai: String,
+    @SerialName("tanggal_akhir") val tanggalAkhir: String?,
+    val status: MedicineStatus,
+)
+
+@Serializable
 data class MedicineDto(
     @SerialName("id_obat") val idObat: Int,
     @SerialName("id_kontrol") val idKontrol: Int,
@@ -21,6 +33,15 @@ data class MedicineDto(
     @SerialName("tanggal_mulai") val tanggalMulai: String,
     @SerialName("tanggal_akhir") val tanggalAkhir: String? = null,
     val status: MedicineStatus,
+    // Tidak dikirim server saat menambah obat dan di dalam detail kontrol dokter.
+    @SerialName("kontrol_dokter") val kontrolDokter: DoctorVisitSummaryDto? = null,
     val createdAt: String,
     val updatedAt: String,
+)
+
+@Serializable
+data class DoctorVisitSummaryDto(
+    @SerialName("id_kontrol") val idKontrol: Int,
+    @SerialName("nama_dokter") val namaDokter: String,
+    val tanggal: String,
 )

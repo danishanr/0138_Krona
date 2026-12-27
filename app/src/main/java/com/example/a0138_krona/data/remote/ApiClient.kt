@@ -15,6 +15,7 @@ import java.util.concurrent.TimeUnit
 import com.example.a0138_krona.data.remote.api.BloodPressureApi
 import com.example.a0138_krona.data.remote.api.SymptomApi
 import com.example.a0138_krona.data.remote.api.DoctorVisitApi
+import com.example.a0138_krona.data.remote.api.MedicineApi
 class ApiClient(
     tokenStorage: TokenStorage,
     private val baseUrl: String = BuildConfig.BASE_URL,
@@ -42,6 +43,7 @@ class ApiClient(
     val bloodPressureApi: BloodPressureApi = retrofit.create()
     val symptomApi: SymptomApi = retrofit.create()
     val doctorVisitApi: DoctorVisitApi = retrofit.create()
+    val medicineApi: MedicineApi = retrofit.create()
 
     private fun createRetrofit(client: OkHttpClient): Retrofit =
         Retrofit.Builder()
