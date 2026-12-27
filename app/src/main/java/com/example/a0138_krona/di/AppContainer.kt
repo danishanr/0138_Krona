@@ -12,11 +12,14 @@ import com.example.a0138_krona.data.repository.DefaultBloodPressureRepository
 import java.io.File
 import com.example.a0138_krona.data.repository.DefaultSymptomRepository
 import com.example.a0138_krona.data.repository.SymptomRepository
+import com.example.a0138_krona.data.repository.DefaultDoctorVisitRepository
+import com.example.a0138_krona.data.repository.DoctorVisitRepository
 
 interface AppContainer {
     val authRepository: AuthRepository
     val bloodPressureRepository: BloodPressureRepository
     val symptomRepository: SymptomRepository
+    val doctorVisitRepository: DoctorVisitRepository
     val pdfStorage: PdfStorage
 }
 
@@ -41,6 +44,13 @@ class DefaultAppContainer(context: Context) : AppContainer {
     override val bloodPressureRepository: BloodPressureRepository by lazy {
         DefaultBloodPressureRepository(
             bloodPressureApi = apiClient.bloodPressureApi,
+            json = apiClient.json,
+        )
+    }
+
+    override val doctorVisitRepository: DoctorVisitRepository by lazy {
+        DefaultDoctorVisitRepository(
+            doctorVisitApi = apiClient.doctorVisitApi,
             json = apiClient.json,
         )
     }
