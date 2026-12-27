@@ -31,10 +31,13 @@ import com.example.a0138_krona.ui.theme.BloodPressureColor
 import com.example.a0138_krona.ui.theme.HeaderShape
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import com.example.a0138_krona.ui.theme.ReportColor
+import androidx.compose.material.icons.outlined.Sick
+import com.example.a0138_krona.ui.theme.SymptomColor
 
 @Composable
 fun HomeScreen(
     onBloodPressureClick: () -> Unit,
+    onSymptomClick: () -> Unit,
     onPdfReportClick: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
@@ -45,6 +48,12 @@ fun HomeScreen(
             icon = Icons.Outlined.MonitorHeart,
             color = BloodPressureColor,
             onClick = onBloodPressureClick,
+        ),
+        ModuleMenu(
+            title = "Gejala",
+            icon = Icons.Outlined.Sick,
+            color = SymptomColor,
+            onClick = onSymptomClick,
         ),
         ModuleMenu(
             title = "Laporan PDF",

@@ -21,6 +21,9 @@ import com.example.a0138_krona.ui.session.SessionViewModel
 import kotlinx.serialization.Serializable
 import com.example.a0138_krona.ui.bloodpressure.BloodPressureStatsScreen
 import com.example.a0138_krona.ui.report.PdfReportScreen
+import com.example.a0138_krona.ui.symptom.SymptomDetailScreen
+import com.example.a0138_krona.ui.symptom.SymptomFormScreen
+import com.example.a0138_krona.ui.symptom.SymptomListScreen
 
 @Serializable
 data object LoginRoute
@@ -48,6 +51,14 @@ private const val MESSAGE_KEY = "message"
 @Serializable
 data object PdfReportRoute
 
+@Serializable
+data object SymptomListRoute
+
+@Serializable
+data class SymptomFormRoute(val id: Int? = null)
+
+@Serializable
+data class SymptomDetailRoute(val id: Int)
 
 @Composable
 fun KronaNavHost(
@@ -89,6 +100,9 @@ fun KronaNavHost(
             HomeScreen(
                 onBloodPressureClick = {
                     navController.navigate(BloodPressureListRoute) { launchSingleTop = true }
+                },
+                onSymptomClick = {
+                    navController.navigate(SymptomListRoute) { launchSingleTop = true }
                 },
                 onPdfReportClick = {
                     navController.navigate(PdfReportRoute) { launchSingleTop = true }
@@ -161,6 +175,57 @@ fun KronaNavHost(
         composable<PdfReportRoute> {
             PdfReportScreen(
                 onBackClick = { navController.popBackStack(HomeRoute, inclusive = false) },
+            )
+        }
+        composable<SymptomListRoute> { entry ->
+            val successMessage by entry.savedStateHandle
+                .getStateFlow<String?>(MESSAGE_KEY, null)
+                .collectAsStateWithLifecycle()
+
+            SymptomListScreen(
+                onBackClick = { navController.popBackStack(HomeRoute, inclusive = false) },
+                onAddClick = {
+                    navController.navigate(SymptomFormRoute()) { launchSingleTop = true }
+                },
+                onItemClick = { id ->
+                    navController.navigate(SymptomDetailRoute(id)) { launchSingleTop = true }
+                },
+                successMessage = successMessage,
+                onSuccessMessageShown = { entry.savedStateHandle[MESSAGE_KEY] = null },
+            )
+        }
+        composable<SymptomFormRoute> { entry ->
+            val id = entry.toRoute<SymptomFormRoute>().id
+
+            SymptomFormScreen(
+                id = id,
+                onBackClick = {
+                    navController.popBackStack<SymptomFormRoute>(inclusive = true)
+                },
+                onSaved = {
+                    navController.goBackWithMessage(
+                        if (id == null) "Data berhasil ditambahkan" else "Data berhasil diperbarui",
+                    )
+                },
+            )
+        }
+        composable<SymptomDetailRoute> { entry ->
+            val id = entry.toRoute<SymptomDetailRoute>().id
+            val successMessage by entry.savedStateHandle
+                .getStateFlow<String?>(MESSAGE_KEY, null)
+                .collectAsStateWithLifecycle()
+
+            SymptomDetailScreen(
+                id = id,
+                onBackClick = {
+                    navController.popBackStack(SymptomListRoute, inclusive = false)
+                },
+                onEditClick = {
+                    navController.navigate(SymptomFormRoute(id)) { launchSingleTop = true }
+                },
+                onDeleted = { navController.goBackWithMessage("Data berhasil dihapus") },
+                successMessage = successMessage,
+                onSuccessMessageShown = { entry.savedStateHandle[MESSAGE_KEY] = null },
             )
         }
     }
