@@ -33,6 +33,9 @@ import com.example.a0138_krona.ui.medicine.MedicineFormScreen
 import com.example.a0138_krona.ui.medicine.MedicineListScreen
 import com.example.a0138_krona.util.formatDate
 import com.example.a0138_krona.util.parseDate
+import com.example.a0138_krona.ui.lifestyle.LifestyleDetailScreen
+import com.example.a0138_krona.ui.lifestyle.LifestyleFormScreen
+import com.example.a0138_krona.ui.lifestyle.LifestyleListScreen
 
 @Serializable
 data object LoginRoute
@@ -90,6 +93,16 @@ data class MedicineFormRoute(val idKontrol: Int, val kontrolDokter: String)
 
 @Serializable
 data class MedicineDetailRoute(val id: Int)
+
+@Serializable
+data object LifestyleListRoute
+
+@Serializable
+data class LifestyleFormRoute(val id: Int? = null)
+
+@Serializable
+data class LifestyleDetailRoute(val id: Int)
+
 @Composable
 fun KronaNavHost(
     sessionViewModel: SessionViewModel = viewModel(factory = AppViewModelProvider.Factory),
@@ -140,6 +153,10 @@ fun KronaNavHost(
                 },
                 onMedicineClick = {
                     navController.navigate(MedicineListRoute) { launchSingleTop = true }
+                },
+
+                onLifestyleClick = {
+                    navController.navigate(LifestyleListRoute) { launchSingleTop = true }
                 },
 
                 onPdfReportClick = {
@@ -379,6 +396,57 @@ fun KronaNavHost(
                 onBackClick = {
                     navController.popBackStack(MedicineListRoute, inclusive = false)
                 },
+            )
+        }
+        composable<LifestyleListRoute> { entry ->
+            val successMessage by entry.savedStateHandle
+                .getStateFlow<String?>(MESSAGE_KEY, null)
+                .collectAsStateWithLifecycle()
+
+            LifestyleListScreen(
+                onBackClick = { navController.popBackStack(HomeRoute, inclusive = false) },
+                onAddClick = {
+                    navController.navigate(LifestyleFormRoute()) { launchSingleTop = true }
+                },
+                onItemClick = { id ->
+                    navController.navigate(LifestyleDetailRoute(id)) { launchSingleTop = true }
+                },
+                successMessage = successMessage,
+                onSuccessMessageShown = { entry.savedStateHandle[MESSAGE_KEY] = null },
+            )
+        }
+        composable<LifestyleFormRoute> { entry ->
+            val id = entry.toRoute<LifestyleFormRoute>().id
+
+            LifestyleFormScreen(
+                id = id,
+                onBackClick = {
+                    navController.popBackStack<LifestyleFormRoute>(inclusive = true)
+                },
+                onSaved = {
+                    navController.goBackWithMessage(
+                        if (id == null) "Data berhasil ditambahkan" else "Data berhasil diperbarui",
+                    )
+                },
+            )
+        }
+        composable<LifestyleDetailRoute> { entry ->
+            val id = entry.toRoute<LifestyleDetailRoute>().id
+            val successMessage by entry.savedStateHandle
+                .getStateFlow<String?>(MESSAGE_KEY, null)
+                .collectAsStateWithLifecycle()
+
+            LifestyleDetailScreen(
+                id = id,
+                onBackClick = {
+                    navController.popBackStack(LifestyleListRoute, inclusive = false)
+                },
+                onEditClick = {
+                    navController.navigate(LifestyleFormRoute(id)) { launchSingleTop = true }
+                },
+                onDeleted = { navController.goBackWithMessage("Data berhasil dihapus") },
+                successMessage = successMessage,
+                onSuccessMessageShown = { entry.savedStateHandle[MESSAGE_KEY] = null },
             )
         }
     }

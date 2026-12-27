@@ -37,6 +37,8 @@ import androidx.compose.material.icons.outlined.MedicalServices
 import com.example.a0138_krona.ui.theme.DoctorVisitColor
 import androidx.compose.material.icons.outlined.Medication
 import com.example.a0138_krona.ui.theme.MedicineColor
+import androidx.compose.material.icons.outlined.SelfImprovement
+import com.example.a0138_krona.ui.theme.LifestyleColor
 
 @Composable
 fun HomeScreen(
@@ -44,6 +46,7 @@ fun HomeScreen(
     onSymptomClick: () -> Unit,
     onDoctorVisitClick: () -> Unit,
     onMedicineClick: () -> Unit,
+    onLifestyleClick: () -> Unit,
     onPdfReportClick: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
@@ -72,6 +75,12 @@ fun HomeScreen(
             icon = Icons.Outlined.Medication,
             color = MedicineColor,
             onClick = onMedicineClick,
+        ),
+        ModuleMenu(
+            title = "Gaya Hidup",
+            icon = Icons.Outlined.SelfImprovement,
+            color = LifestyleColor,
+            onClick = onLifestyleClick,
         ),
         ModuleMenu(
             title = "Laporan PDF",
