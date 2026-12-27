@@ -29,10 +29,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.a0138_krona.ui.AppViewModelProvider
 import com.example.a0138_krona.ui.theme.BloodPressureColor
 import com.example.a0138_krona.ui.theme.HeaderShape
+import androidx.compose.material.icons.outlined.PictureAsPdf
+import com.example.a0138_krona.ui.theme.ReportColor
 
 @Composable
 fun HomeScreen(
     onBloodPressureClick: () -> Unit,
+    onPdfReportClick: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -42,6 +45,12 @@ fun HomeScreen(
             icon = Icons.Outlined.MonitorHeart,
             color = BloodPressureColor,
             onClick = onBloodPressureClick,
+        ),
+        ModuleMenu(
+            title = "Laporan PDF",
+            icon = Icons.Outlined.PictureAsPdf,
+            color = ReportColor,
+            onClick = onPdfReportClick,
         ),
     )
 
