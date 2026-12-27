@@ -24,6 +24,9 @@ import com.example.a0138_krona.ui.report.PdfReportScreen
 import com.example.a0138_krona.ui.symptom.SymptomDetailScreen
 import com.example.a0138_krona.ui.symptom.SymptomFormScreen
 import com.example.a0138_krona.ui.symptom.SymptomListScreen
+import com.example.a0138_krona.ui.doctorvisit.DoctorVisitDetailScreen
+import com.example.a0138_krona.ui.doctorvisit.DoctorVisitFormScreen
+import com.example.a0138_krona.ui.doctorvisit.DoctorVisitListScreen
 
 @Serializable
 data object LoginRoute
@@ -60,6 +63,14 @@ data class SymptomFormRoute(val id: Int? = null)
 @Serializable
 data class SymptomDetailRoute(val id: Int)
 
+@Serializable
+data object DoctorVisitListRoute
+
+@Serializable
+data class DoctorVisitFormRoute(val id: Int? = null)
+
+@Serializable
+data class DoctorVisitDetailRoute(val id: Int)
 @Composable
 fun KronaNavHost(
     sessionViewModel: SessionViewModel = viewModel(factory = AppViewModelProvider.Factory),
@@ -104,6 +115,11 @@ fun KronaNavHost(
                 onSymptomClick = {
                     navController.navigate(SymptomListRoute) { launchSingleTop = true }
                 },
+
+                onDoctorVisitClick = {
+                    navController.navigate(DoctorVisitListRoute) { launchSingleTop = true }
+                },
+
                 onPdfReportClick = {
                     navController.navigate(PdfReportRoute) { launchSingleTop = true }
                 },
@@ -222,6 +238,57 @@ fun KronaNavHost(
                 },
                 onEditClick = {
                     navController.navigate(SymptomFormRoute(id)) { launchSingleTop = true }
+                },
+                onDeleted = { navController.goBackWithMessage("Data berhasil dihapus") },
+                successMessage = successMessage,
+                onSuccessMessageShown = { entry.savedStateHandle[MESSAGE_KEY] = null },
+            )
+        }
+        composable<DoctorVisitListRoute> { entry ->
+            val successMessage by entry.savedStateHandle
+                .getStateFlow<String?>(MESSAGE_KEY, null)
+                .collectAsStateWithLifecycle()
+
+            DoctorVisitListScreen(
+                onBackClick = { navController.popBackStack(HomeRoute, inclusive = false) },
+                onAddClick = {
+                    navController.navigate(DoctorVisitFormRoute()) { launchSingleTop = true }
+                },
+                onItemClick = { id ->
+                    navController.navigate(DoctorVisitDetailRoute(id)) { launchSingleTop = true }
+                },
+                successMessage = successMessage,
+                onSuccessMessageShown = { entry.savedStateHandle[MESSAGE_KEY] = null },
+            )
+        }
+        composable<DoctorVisitFormRoute> { entry ->
+            val id = entry.toRoute<DoctorVisitFormRoute>().id
+
+            DoctorVisitFormScreen(
+                id = id,
+                onBackClick = {
+                    navController.popBackStack<DoctorVisitFormRoute>(inclusive = true)
+                },
+                onSaved = {
+                    navController.goBackWithMessage(
+                        if (id == null) "Data berhasil ditambahkan" else "Data berhasil diperbarui",
+                    )
+                },
+            )
+        }
+        composable<DoctorVisitDetailRoute> { entry ->
+            val id = entry.toRoute<DoctorVisitDetailRoute>().id
+            val successMessage by entry.savedStateHandle
+                .getStateFlow<String?>(MESSAGE_KEY, null)
+                .collectAsStateWithLifecycle()
+
+            DoctorVisitDetailScreen(
+                id = id,
+                onBackClick = {
+                    navController.popBackStack(DoctorVisitListRoute, inclusive = false)
+                },
+                onEditClick = {
+                    navController.navigate(DoctorVisitFormRoute(id)) { launchSingleTop = true }
                 },
                 onDeleted = { navController.goBackWithMessage("Data berhasil dihapus") },
                 successMessage = successMessage,
