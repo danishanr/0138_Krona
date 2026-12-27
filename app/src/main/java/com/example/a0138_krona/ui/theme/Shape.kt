@@ -15,4 +15,4 @@ val Shapes = Shapes(
 // Tombol Material 3 tidak mengikuti Shapes, jadi bentuknya dipasang langsung.
 val ButtonShape = RoundedCornerShape(12.dp)
 
-val HeaderShape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
+val HeaderShape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)

@@ -3,18 +3,18 @@ package com.example.a0138_krona.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // Warna utama
-val Primary = Color(0xFF0B62B8)
-val PrimaryContainer = Color(0xFFDCEBFA)
-val OnPrimaryContainer = Color(0xFF0A3E73)
+val Primary = Color(0xFF0068D9)
+val PrimaryContainer = Color(0xFFBFEFFC)
+val OnPrimaryContainer = Color(0xFF00384A)
 
 // Warna netral
-val Background = Color(0xFFF7F9FB)
+val Background = Color(0xFFF7FAFD)
 val Surface = Color(0xFFFFFFFF)
-val SurfaceVariant = Color(0xFFEDF1F5)
-val TextPrimary = Color(0xFF1B2430)
-val TextSecondary = Color(0xFF55606E)
-val Outline = Color(0xFF788492)
-val Border = Color(0xFFDCE2E8)
+val SurfaceVariant = Color(0xFFEAF0F7)
+val TextPrimary = Color(0xFF15202E)
+val TextSecondary = Color(0xFF526072)
+val Outline = Color(0xFF74839A)
+val Border = Color(0xFFDCE4EE)
 
 // Warna status
 val Error = Color(0xFFB3261E)
@@ -24,14 +24,14 @@ val SuccessContainer = Color(0xFFDDF1E5)
 val OnSuccessContainer = Color(0xFF1F5A3C)
 
 // Warna garis grafik tekanan darah
-val ChartSistolik = Primary
-val ChartDiastolik = Color(0xFFB4506A)
+val ChartSistolik = Color(0xFF0A7C8C)
+val ChartDiastolik = Color(0xFF2F4F9E)
 
 // Warna kartu untuk setiap modul
 data class ModuleColor(val container: Color, val content: Color)
 
-val BloodPressureColor = ModuleColor(Color(0xFFD3EFF1), Color(0xFF0F4F55))
-val SymptomColor = ModuleColor(Color(0xFFFBE1E8), Color(0xFF7A2F45))
-val DoctorVisitColor = ModuleColor(Color(0xFFDFE6F3), Color(0xFF2F4468))
-val MedicineColor = ModuleColor(Color(0xFFFCEBB8), Color(0xFF654600))
-val LifestyleColor = ModuleColor(Color(0xFFD7EFE4), Color(0xFF1F5140))
+val BloodPressureColor = ModuleColor(Color(0xFFA5EBFA), Color(0xFF003F4F))
+val SymptomColor = ModuleColor(Color(0xFFFFC9DB), Color(0xFF6E1C3B))
+val DoctorVisitColor = ModuleColor(Color(0xFFC5DDFF), Color(0xFF0B3767))
+val MedicineColor = ModuleColor(Color(0xFFFFE38A), Color(0xFF523C00))
+val LifestyleColor = ModuleColor(Color(0xFFA3EFE6), Color(0xFF00453F))
