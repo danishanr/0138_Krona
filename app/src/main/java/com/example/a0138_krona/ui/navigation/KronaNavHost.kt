@@ -8,9 +8,11 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.example.a0138_krona.ui.AppViewModelProvider
 import com.example.a0138_krona.ui.auth.LoginScreen
 import com.example.a0138_krona.ui.auth.RegisterScreen
+import com.example.a0138_krona.ui.bloodpressure.BloodPressureDetailScreen
 import com.example.a0138_krona.ui.bloodpressure.BloodPressureFormScreen
 import com.example.a0138_krona.ui.bloodpressure.BloodPressureListScreen
 import com.example.a0138_krona.ui.components.LoadingContent
@@ -32,6 +34,9 @@ data object BloodPressureListRoute
 
 @Serializable
 data object BloodPressureFormRoute
+
+@Serializable
+data class BloodPressureDetailRoute(val id: Int)
 
 private const val MESSAGE_KEY = "message"
 
@@ -88,6 +93,9 @@ fun KronaNavHost(
                 onAddClick = {
                     navController.navigate(BloodPressureFormRoute) { launchSingleTop = true }
                 },
+                onItemClick = { id ->
+                    navController.navigate(BloodPressureDetailRoute(id)) { launchSingleTop = true }
+                },
                 successMessage = successMessage,
                 onSuccessMessageShown = { entry.savedStateHandle[MESSAGE_KEY] = null },
             )
@@ -98,6 +106,15 @@ fun KronaNavHost(
                     navController.popBackStack(BloodPressureListRoute, inclusive = false)
                 },
                 onSaved = { navController.goBackWithMessage("Data berhasil ditambahkan") },
+            )
+        }
+        composable<BloodPressureDetailRoute> { entry ->
+            BloodPressureDetailScreen(
+                id = entry.toRoute<BloodPressureDetailRoute>().id,
+                onBackClick = {
+                    navController.popBackStack(BloodPressureListRoute, inclusive = false)
+                },
+                onDeleted = { navController.goBackWithMessage("Data berhasil dihapus") },
             )
         }
     }

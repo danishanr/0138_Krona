@@ -49,6 +49,7 @@ import java.time.LocalDate
 fun BloodPressureListScreen(
     onBackClick: () -> Unit,
     onAddClick: () -> Unit,
+    onItemClick: (Int) -> Unit,
     successMessage: String?,
     onSuccessMessageShown: () -> Unit,
     viewModel: BloodPressureListViewModel = viewModel(factory = AppViewModelProvider.Factory),
@@ -97,7 +98,11 @@ fun BloodPressureListScreen(
                 )
             }
             when {
-                uiState.items.isNotEmpty() -> history(uiState, viewModel::loadNextPage)
+                uiState.items.isNotEmpty() -> history(
+                    uiState = uiState,
+                    onItemClick = onItemClick,
+                    onLoadMore = viewModel::loadNextPage,
+                )
                 uiState.isLoading -> item { LoadingContent(Modifier.padding(24.dp)) }
                 error != null -> item { ErrorContent(error, onRetry = viewModel::loadFirstPage) }
                 uiState.activeFilter != null -> item { EmptyContent("Data tidak ditemukan") }
@@ -134,7 +139,11 @@ private fun DateSearch(
 }
 
 // Bagian LazyColumn yang berisi riwayat, pesan gagal, dan tombol halaman berikutnya.
-private fun LazyListScope.history(uiState: BloodPressureListUiState, onLoadMore: () -> Unit) {
+private fun LazyListScope.history(
+    uiState: BloodPressureListUiState,
+    onItemClick: (Int) -> Unit,
+    onLoadMore: () -> Unit,
+) {
     item {
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -147,7 +156,9 @@ private fun LazyListScope.history(uiState: BloodPressureListUiState, onLoadMore:
             Text("${uiState.total} data", style = MaterialTheme.typography.bodyMedium)
         }
     }
-    items(uiState.items, key = { it.idPengukuran }) { BloodPressureItem(it) }
+    items(uiState.items, key = { it.idPengukuran }) { item ->
+        BloodPressureItem(item = item, onClick = { onItemClick(item.idPengukuran) })
+    }
     if (uiState.error != null) {
         item { Text(uiState.error, color = MaterialTheme.colorScheme.error) }
     }
@@ -159,8 +170,9 @@ private fun LazyListScope.history(uiState: BloodPressureListUiState, onLoadMore:
 }
 
 @Composable
-private fun BloodPressureItem(item: BloodPressureDto) {
+private fun BloodPressureItem(item: BloodPressureDto, onClick: () -> Unit) {
     Card(
+        onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
