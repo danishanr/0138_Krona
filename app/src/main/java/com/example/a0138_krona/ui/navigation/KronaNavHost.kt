@@ -32,8 +32,9 @@ data object HomeRoute
 @Serializable
 data object BloodPressureListRoute
 
+// Tanpa id untuk menambah data, dengan id untuk mengubah data.
 @Serializable
-data object BloodPressureFormRoute
+data class BloodPressureFormRoute(val id: Int? = null)
 
 @Serializable
 data class BloodPressureDetailRoute(val id: Int)
@@ -91,7 +92,7 @@ fun KronaNavHost(
             BloodPressureListScreen(
                 onBackClick = { navController.popBackStack(HomeRoute, inclusive = false) },
                 onAddClick = {
-                    navController.navigate(BloodPressureFormRoute) { launchSingleTop = true }
+                    navController.navigate(BloodPressureFormRoute()) { launchSingleTop = true }
                 },
                 onItemClick = { id ->
                     navController.navigate(BloodPressureDetailRoute(id)) { launchSingleTop = true }
@@ -100,21 +101,38 @@ fun KronaNavHost(
                 onSuccessMessageShown = { entry.savedStateHandle[MESSAGE_KEY] = null },
             )
         }
-        composable<BloodPressureFormRoute> {
+        composable<BloodPressureFormRoute> { entry ->
+            val id = entry.toRoute<BloodPressureFormRoute>().id
+
             BloodPressureFormScreen(
+                id = id,
                 onBackClick = {
-                    navController.popBackStack(BloodPressureListRoute, inclusive = false)
+                    navController.popBackStack<BloodPressureFormRoute>(inclusive = true)
                 },
-                onSaved = { navController.goBackWithMessage("Data berhasil ditambahkan") },
+                onSaved = {
+                    navController.goBackWithMessage(
+                        if (id == null) "Data berhasil ditambahkan" else "Data berhasil diperbarui",
+                    )
+                },
             )
         }
         composable<BloodPressureDetailRoute> { entry ->
+            val id = entry.toRoute<BloodPressureDetailRoute>().id
+            val successMessage by entry.savedStateHandle
+                .getStateFlow<String?>(MESSAGE_KEY, null)
+                .collectAsStateWithLifecycle()
+
             BloodPressureDetailScreen(
-                id = entry.toRoute<BloodPressureDetailRoute>().id,
+                id = id,
                 onBackClick = {
                     navController.popBackStack(BloodPressureListRoute, inclusive = false)
                 },
+                onEditClick = {
+                    navController.navigate(BloodPressureFormRoute(id)) { launchSingleTop = true }
+                },
                 onDeleted = { navController.goBackWithMessage("Data berhasil dihapus") },
+                successMessage = successMessage,
+                onSuccessMessageShown = { entry.savedStateHandle[MESSAGE_KEY] = null },
             )
         }
     }

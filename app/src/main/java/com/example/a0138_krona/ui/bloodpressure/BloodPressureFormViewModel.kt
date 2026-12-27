@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
@@ -24,6 +25,8 @@ data class BloodPressureFormUiState(
     val jam: LocalTime = LocalTime.now().truncatedTo(ChronoUnit.MINUTES),
     val catatan: String = "",
     val errors: Map<String, String> = emptyMap(), // nama field API ke pesan kesalahan
+    val isDataLoaded: Boolean = false, // hanya dipakai saat mengubah data
+    val loadError: String? = null,
     val isLoading: Boolean = false,
     val isSaved: Boolean = false,
     val message: String? = null,
@@ -35,6 +38,35 @@ class BloodPressureFormViewModel(
 
     private val _uiState = MutableStateFlow(BloodPressureFormUiState())
     val uiState: StateFlow<BloodPressureFormUiState> = _uiState.asStateFlow()
+
+    // Mengisi form dengan data lama. Data yang sudah dimuat tidak diambil ulang,
+    // supaya perubahan pengguna tidak hilang saat layar diputar.
+    fun load(id: Int) {
+        if (_uiState.value.isDataLoaded) return
+        _uiState.update { it.copy(loadError = null) }
+        viewModelScope.launch {
+            when (val result = repository.getBloodPressure(id)) {
+                is ApiResult.Success -> {
+                    val data = result.data
+                    val waktu = OffsetDateTime.parse(data.waktu)
+                        .atZoneSameInstant(ZoneId.systemDefault())
+                    _uiState.update {
+                        it.copy(
+                            sistolik = data.sistolik.toString(),
+                            diastolik = data.diastolik.toString(),
+                            tanggal = waktu.toLocalDate(),
+                            jam = waktu.toLocalTime(),
+                            catatan = data.catatan.orEmpty(),
+                            isDataLoaded = true,
+                        )
+                    }
+                }
+                is ApiResult.Failure -> _uiState.update {
+                    it.copy(loadError = result.error.message)
+                }
+            }
+        }
+    }
 
     fun onSistolikChange(value: String) {
         _uiState.update { it.copy(sistolik = onlyDigits(value), errors = it.errors - "sistolik") }
@@ -60,7 +92,8 @@ class BloodPressureFormViewModel(
         _uiState.update { it.copy(message = null) }
     }
 
-    fun save() {
+    // Tanpa id berarti menambah data baru, dengan id berarti mengubah data lama.
+    fun save(id: Int?) {
         val state = _uiState.value
         if (state.isLoading) return
 
@@ -81,7 +114,12 @@ class BloodPressureFormViewModel(
         )
         _uiState.update { it.copy(isLoading = true, errors = emptyMap()) }
         viewModelScope.launch {
-            when (val result = repository.createBloodPressure(input)) {
+            val result = if (id == null) {
+                repository.createBloodPressure(input)
+            } else {
+                repository.updateBloodPressure(id, input)
+            }
+            when (result) {
                 is ApiResult.Success -> _uiState.update { it.copy(isSaved = true) }
                 is ApiResult.Failure -> showError(result.error)
             }

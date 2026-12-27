@@ -30,6 +30,7 @@ import com.example.a0138_krona.ui.AppViewModelProvider
 import com.example.a0138_krona.ui.components.DeleteButton
 import com.example.a0138_krona.ui.components.DetailRow
 import com.example.a0138_krona.ui.components.ErrorContent
+import com.example.a0138_krona.ui.components.KronaButton
 import com.example.a0138_krona.ui.components.KronaTopBar
 import com.example.a0138_krona.ui.components.LoadingContent
 import com.example.a0138_krona.ui.theme.BloodPressureLarge
@@ -39,7 +40,10 @@ import com.example.a0138_krona.util.formatDateTime
 fun BloodPressureDetailScreen(
     id: Int,
     onBackClick: () -> Unit,
+    onEditClick: () -> Unit,
     onDeleted: () -> Unit,
+    successMessage: String?,
+    onSuccessMessageShown: () -> Unit,
     viewModel: BloodPressureDetailViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -53,6 +57,12 @@ fun BloodPressureDetailScreen(
     }
     LaunchedEffect(uiState.isDeleted) {
         if (uiState.isDeleted) onDeleted()
+    }
+    LaunchedEffect(successMessage) {
+        if (successMessage != null) {
+            snackbarHostState.showSnackbar(successMessage)
+            onSuccessMessageShown()
+        }
     }
     LaunchedEffect(uiState.message) {
         uiState.message?.let { message ->
@@ -68,13 +78,18 @@ fun BloodPressureDetailScreen(
         val modifier = Modifier.padding(innerPadding)
         when {
             item != null -> Column(
-                verticalArrangement = Arrangement.spacedBy(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(20.dp),
             ) {
                 BloodPressureInfo(item)
+                KronaButton(
+                    text = "Ubah",
+                    onClick = { if (!uiState.isDeleting) onEditClick() },
+                    isLoading = false,
+                )
                 DeleteButton(
                     onDelete = { viewModel.delete(id) },
                     isLoading = uiState.isDeleting,
