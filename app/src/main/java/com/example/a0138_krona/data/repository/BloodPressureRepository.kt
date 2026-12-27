@@ -29,6 +29,11 @@ interface BloodPressureRepository {
         endDate: LocalDate? = null,
     ): ApiResult<PaginatedResponse<BloodPressureDto>>
 
+    suspend fun getAllBloodPressures(
+        startDate: LocalDate?,
+        endDate: LocalDate?,
+    ): ApiResult<List<BloodPressureDto>>
+
     suspend fun getStats(
         startDate: LocalDate? = null,
         endDate: LocalDate? = null,
@@ -59,6 +64,25 @@ class DefaultBloodPressureRepository(
             startDate = startDate?.startOfDayIso(),
             endDate = endDate?.endOfDayIso(),
         )
+    }
+
+    // Mengambil semua halaman satu per satu. Berhenti jika salah satu halaman gagal.
+    override suspend fun getAllBloodPressures(
+        startDate: LocalDate?,
+        endDate: LocalDate?,
+    ): ApiResult<List<BloodPressureDto>> {
+        val items = mutableListOf<BloodPressureDto>()
+        var page = 1
+        while (true) {
+            when (val result = getBloodPressures(page, startDate, endDate)) {
+                is ApiResult.Failure -> return result
+                is ApiResult.Success -> {
+                    items += result.data.data
+                    if (page >= result.data.meta.totalPages) return ApiResult.Success(items)
+                    page++
+                }
+            }
+        }
     }
 
     override suspend fun getStats(
