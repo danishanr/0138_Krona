@@ -9,6 +9,7 @@ import java.util.Locale
 
 private val indonesia = Locale.forLanguageTag("id-ID")
 private val dateFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", indonesia)
+private val shortDateFormatter = DateTimeFormatter.ofPattern("d MMM", indonesia)
 private val timeFormatter = DateTimeFormatter.ofPattern("HH.mm", indonesia)
 private val dateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy, HH.mm", indonesia)
 
@@ -20,6 +21,11 @@ fun formatTime(time: LocalTime): String = time.format(timeFormatter)
 
 // Mengubah waktu ISO8601 dari server menjadi waktu lokal, misalnya "23 Des 2026, 08.00".
 fun formatDateTime(isoDateTime: String): String =
-    OffsetDateTime.parse(isoDateTime)
-        .atZoneSameInstant(ZoneId.systemDefault())
-        .format(dateTimeFormatter)
+    toLocalTimeZone(isoDateTime).format(dateTimeFormatter)
+
+// Contoh hasil: "23 Des", dipakai di sumbu grafik.
+fun formatShortDate(isoDateTime: String): String =
+    toLocalTimeZone(isoDateTime).format(shortDateFormatter)
+
+private fun toLocalTimeZone(isoDateTime: String) =
+    OffsetDateTime.parse(isoDateTime).atZoneSameInstant(ZoneId.systemDefault())

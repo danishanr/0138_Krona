@@ -24,8 +24,8 @@ val SuccessContainer = Color(0xFFDDF1E5)
 val OnSuccessContainer = Color(0xFF1F5A3C)
 
 // Warna garis grafik tekanan darah
-val ChartSistolik = Color(0xFF0A7C8C)
-val ChartDiastolik = Color(0xFF2F4F9E)
+val ChartSistolik = Primary
+val ChartDiastolik = Color(0xFFB3478A)
 
 // Warna kartu untuk setiap modul
 data class ModuleColor(val container: Color, val content: Color)
