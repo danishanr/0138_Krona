@@ -19,6 +19,7 @@ import com.example.a0138_krona.ui.components.LoadingContent
 import com.example.a0138_krona.ui.home.HomeScreen
 import com.example.a0138_krona.ui.session.SessionViewModel
 import kotlinx.serialization.Serializable
+import com.example.a0138_krona.ui.bloodpressure.BloodPressureStatsScreen
 
 @Serializable
 data object LoginRoute
@@ -39,6 +40,8 @@ data class BloodPressureFormRoute(val id: Int? = null)
 @Serializable
 data class BloodPressureDetailRoute(val id: Int)
 
+@Serializable
+data object BloodPressureStatsRoute
 private const val MESSAGE_KEY = "message"
 
 @Composable
@@ -97,6 +100,9 @@ fun KronaNavHost(
                 onItemClick = { id ->
                     navController.navigate(BloodPressureDetailRoute(id)) { launchSingleTop = true }
                 },
+                onStatsClick = {
+                    navController.navigate(BloodPressureStatsRoute) { launchSingleTop = true }
+                },
                 successMessage = successMessage,
                 onSuccessMessageShown = { entry.savedStateHandle[MESSAGE_KEY] = null },
             )
@@ -133,6 +139,15 @@ fun KronaNavHost(
                 onDeleted = { navController.goBackWithMessage("Data berhasil dihapus") },
                 successMessage = successMessage,
                 onSuccessMessageShown = { entry.savedStateHandle[MESSAGE_KEY] = null },
+            )
+
+
+        }
+        composable<BloodPressureStatsRoute> {
+            BloodPressureStatsScreen(
+                onBackClick = {
+                    navController.popBackStack(BloodPressureListRoute, inclusive = false)
+                },
             )
         }
     }

@@ -44,6 +44,7 @@ import com.example.a0138_krona.ui.components.LoadingContent
 import com.example.a0138_krona.ui.theme.BloodPressureMedium
 import com.example.a0138_krona.util.formatDateTime
 import java.time.LocalDate
+import androidx.compose.material3.ButtonDefaults
 
 @Composable
 fun BloodPressureListScreen(
@@ -52,6 +53,7 @@ fun BloodPressureListScreen(
     onItemClick: (Int) -> Unit,
     successMessage: String?,
     onSuccessMessageShown: () -> Unit,
+    onStatsClick: () -> Unit,
     viewModel: BloodPressureListViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -72,7 +74,22 @@ fun BloodPressureListScreen(
     }
 
     Scaffold(
-        topBar = { KronaTopBar(title = "Tekanan Darah", onBackClick = onBackClick) },
+        topBar = {
+            KronaTopBar(
+                title = "Tekanan Darah",
+                onBackClick = onBackClick,
+                actions = {
+                    TextButton(
+                        onClick = onStatsClick,
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
+                    ) {
+                        Text("Statistik")
+                    }
+                },
+            )
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddClick) {
                 Icon(Icons.Outlined.Add, contentDescription = "Tambah pengukuran")
