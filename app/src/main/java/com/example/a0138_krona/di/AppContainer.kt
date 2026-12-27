@@ -16,6 +16,8 @@ import com.example.a0138_krona.data.repository.DefaultDoctorVisitRepository
 import com.example.a0138_krona.data.repository.DoctorVisitRepository
 import com.example.a0138_krona.data.repository.DefaultMedicineRepository
 import com.example.a0138_krona.data.repository.MedicineRepository
+import com.example.a0138_krona.data.repository.DefaultLifestyleRepository
+import com.example.a0138_krona.data.repository.LifestyleRepository
 
 interface AppContainer {
     val authRepository: AuthRepository
@@ -23,6 +25,7 @@ interface AppContainer {
     val symptomRepository: SymptomRepository
     val doctorVisitRepository: DoctorVisitRepository
     val medicineRepository: MedicineRepository
+    val lifestyleRepository: LifestyleRepository
     val pdfStorage: PdfStorage
 }
 
@@ -60,6 +63,10 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val medicineRepository: MedicineRepository by lazy {
         DefaultMedicineRepository(medicineApi = apiClient.medicineApi, json = apiClient.json)
+    }
+
+    override val lifestyleRepository: LifestyleRepository by lazy {
+        DefaultLifestyleRepository(lifestyleApi = apiClient.lifestyleApi, json = apiClient.json)
     }
 
     override val pdfStorage = PdfStorage(File(context.filesDir, "pdf"))
