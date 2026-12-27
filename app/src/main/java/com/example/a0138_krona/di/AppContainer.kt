@@ -1,6 +1,7 @@
 package com.example.a0138_krona.di
 
 import android.content.Context
+import com.example.a0138_krona.data.local.PdfStorage
 import com.example.a0138_krona.data.local.TokenStorage
 import com.example.a0138_krona.data.local.tokenDataStore
 import com.example.a0138_krona.data.remote.ApiClient
@@ -8,10 +9,12 @@ import com.example.a0138_krona.data.repository.AuthRepository
 import com.example.a0138_krona.data.repository.DefaultAuthRepository
 import com.example.a0138_krona.data.repository.BloodPressureRepository
 import com.example.a0138_krona.data.repository.DefaultBloodPressureRepository
+import java.io.File
 
 interface AppContainer {
     val authRepository: AuthRepository
     val bloodPressureRepository: BloodPressureRepository
+    val pdfStorage: PdfStorage
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -34,4 +37,6 @@ class DefaultAppContainer(context: Context) : AppContainer {
             json = apiClient.json,
         )
     }
+
+    override val pdfStorage = PdfStorage(File(context.filesDir, "pdf"))
 }
