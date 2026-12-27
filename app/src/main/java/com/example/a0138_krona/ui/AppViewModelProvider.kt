@@ -18,6 +18,9 @@ import com.example.a0138_krona.ui.report.PdfReportViewModel
 import com.example.a0138_krona.ui.symptom.SymptomDetailViewModel
 import com.example.a0138_krona.ui.symptom.SymptomFormViewModel
 import com.example.a0138_krona.ui.symptom.SymptomListViewModel
+import com.example.a0138_krona.ui.doctorvisit.DoctorVisitDetailViewModel
+import com.example.a0138_krona.ui.doctorvisit.DoctorVisitFormViewModel
+import com.example.a0138_krona.ui.doctorvisit.DoctorVisitListViewModel
 
 object AppViewModelProvider {
     val Factory = viewModelFactory {
@@ -32,6 +35,9 @@ object AppViewModelProvider {
         initializer { SymptomListViewModel(appContainer().symptomRepository) }
         initializer { SymptomFormViewModel(appContainer().symptomRepository) }
         initializer { SymptomDetailViewModel(appContainer().symptomRepository) }
+        initializer { DoctorVisitListViewModel(appContainer().doctorVisitRepository) }
+        initializer { DoctorVisitFormViewModel(appContainer().doctorVisitRepository) }
+        initializer { DoctorVisitDetailViewModel(appContainer().doctorVisitRepository) }
         initializer {
             PdfReportViewModel(
                 authRepository = appContainer().authRepository,

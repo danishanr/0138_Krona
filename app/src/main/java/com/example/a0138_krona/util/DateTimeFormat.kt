@@ -16,6 +16,9 @@ private val dateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy, HH.mm",
 // Contoh hasil: "23 Des 2026".
 fun formatDate(date: LocalDate): String = date.format(dateFormatter)
 
+// Membaca tanggal dari API. Hanya 10 huruf pertama (YYYY-MM-DD) yang dipakai.
+fun parseDate(value: String): LocalDate = LocalDate.parse(value.take(10))
+
 // Contoh hasil: "08.00".
 fun formatTime(time: LocalTime): String = time.format(timeFormatter)
 
