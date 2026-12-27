@@ -11,11 +11,12 @@ import androidx.navigation.compose.rememberNavController
 import com.example.a0138_krona.ui.AppViewModelProvider
 import com.example.a0138_krona.ui.auth.LoginScreen
 import com.example.a0138_krona.ui.auth.RegisterScreen
+import com.example.a0138_krona.ui.bloodpressure.BloodPressureFormScreen
+import com.example.a0138_krona.ui.bloodpressure.BloodPressureListScreen
 import com.example.a0138_krona.ui.components.LoadingContent
 import com.example.a0138_krona.ui.home.HomeScreen
 import com.example.a0138_krona.ui.session.SessionViewModel
 import kotlinx.serialization.Serializable
-import com.example.a0138_krona.ui.bloodpressure.BloodPressureListScreen
 
 @Serializable
 data object LoginRoute
@@ -28,6 +29,10 @@ data object HomeRoute
 
 @Serializable
 data object BloodPressureListRoute
+
+@Serializable
+data object BloodPressureFormRoute
+
 private const val MESSAGE_KEY = "message"
 
 @Composable
@@ -73,9 +78,26 @@ fun KronaNavHost(
                 },
             )
         }
-        composable<BloodPressureListRoute> {
+        composable<BloodPressureListRoute> { entry ->
+            val successMessage by entry.savedStateHandle
+                .getStateFlow<String?>(MESSAGE_KEY, null)
+                .collectAsStateWithLifecycle()
+
             BloodPressureListScreen(
                 onBackClick = { navController.popBackStack(HomeRoute, inclusive = false) },
+                onAddClick = {
+                    navController.navigate(BloodPressureFormRoute) { launchSingleTop = true }
+                },
+                successMessage = successMessage,
+                onSuccessMessageShown = { entry.savedStateHandle[MESSAGE_KEY] = null },
+            )
+        }
+        composable<BloodPressureFormRoute> {
+            BloodPressureFormScreen(
+                onBackClick = {
+                    navController.popBackStack(BloodPressureListRoute, inclusive = false)
+                },
+                onSaved = { navController.goBackWithMessage("Data berhasil ditambahkan") },
             )
         }
     }

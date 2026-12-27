@@ -11,14 +11,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -40,10 +48,14 @@ import java.time.LocalDate
 @Composable
 fun BloodPressureListScreen(
     onBackClick: () -> Unit,
+    onAddClick: () -> Unit,
+    successMessage: String?,
+    onSuccessMessageShown: () -> Unit,
     viewModel: BloodPressureListViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val error = uiState.error
+    val snackbarHostState = remember { SnackbarHostState() }
 
     // Muat ulang setiap kali layar tampil agar perubahan data langsung terlihat.
     LifecycleResumeEffect(Unit) {
@@ -51,11 +63,25 @@ fun BloodPressureListScreen(
         onPauseOrDispose { }
     }
 
+    LaunchedEffect(successMessage) {
+        if (successMessage != null) {
+            snackbarHostState.showSnackbar(successMessage)
+            onSuccessMessageShown()
+        }
+    }
+
     Scaffold(
         topBar = { KronaTopBar(title = "Tekanan Darah", onBackClick = onBackClick) },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAddClick) {
+                Icon(Icons.Outlined.Add, contentDescription = "Tambah pengukuran")
+            }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         LazyColumn(
-            contentPadding = PaddingValues(20.dp),
+            // Ruang bawah ditambah agar data terakhir tidak tertutup tombol Tambah.
+            contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier
                 .fillMaxSize()
