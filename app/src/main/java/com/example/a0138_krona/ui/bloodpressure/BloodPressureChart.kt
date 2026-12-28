@@ -99,7 +99,7 @@ private fun DrawScope.drawSeries(points: List<Offset>, color: Color) {
 }
 
 @Composable
-private fun LegendItem(label: String, color: Color) {
+fun LegendItem(label: String, color: Color) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,

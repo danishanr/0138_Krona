@@ -25,10 +25,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.a0138_krona.R
 import com.example.a0138_krona.ui.AppViewModelProvider
 import com.example.a0138_krona.ui.components.DateField
 import com.example.a0138_krona.ui.components.ErrorContent
 import com.example.a0138_krona.ui.components.KronaButton
+import com.example.a0138_krona.ui.components.KronaCard
 import com.example.a0138_krona.ui.components.KronaTextField
 import com.example.a0138_krona.ui.components.KronaTopBar
 import com.example.a0138_krona.ui.components.LoadingContent
@@ -64,6 +66,7 @@ fun BloodPressureFormScreen(
             KronaTopBar(
                 title = if (id == null) "Tambah Tekanan Darah" else "Ubah Tekanan Darah",
                 onBackClick = onBackClick,
+                image = R.drawable.img_heart,
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState, Modifier.imePadding()) },
@@ -80,7 +83,9 @@ fun BloodPressureFormScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(20.dp),
             ) {
-                FormFields(uiState = uiState, viewModel = viewModel)
+                KronaCard {
+                    FormFields(uiState = uiState, viewModel = viewModel)
+                }
                 KronaButton(
                     text = "Simpan",
                     onClick = { viewModel.save(id) },
