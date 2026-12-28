@@ -22,7 +22,7 @@ android {
         buildConfigField(
             "String",
             "BASE_URL",
-            "\"https://0138-krona-api.vercel.app/api/\"",
+            "\"https://0138-krona-pam.vercel.app/api/\"",
         )
     }
 
