@@ -44,6 +44,7 @@ import com.example.a0138_krona.ui.components.DeleteDialog
 import com.example.a0138_krona.ui.components.EmptyContent
 import com.example.a0138_krona.ui.components.ErrorContent
 import com.example.a0138_krona.ui.components.KronaButton
+import com.example.a0138_krona.ui.components.KronaList
 import com.example.a0138_krona.ui.components.KronaTextField
 import com.example.a0138_krona.ui.components.KronaTopBar
 import com.example.a0138_krona.ui.components.LoadingContent
@@ -103,14 +104,7 @@ fun MedicineListScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
-        LazyColumn(
-            // Ruang bawah ditambah agar data terakhir tidak tertutup tombol Tambah.
-            contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-        ) {
+        KronaList(innerPadding) {
             item { NameSearch(uiState = uiState, viewModel = viewModel) }
             when {
                 uiState.items.isNotEmpty() -> history(

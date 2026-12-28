@@ -45,6 +45,7 @@ import com.example.a0138_krona.ui.theme.BloodPressureMedium
 import com.example.a0138_krona.util.formatDateTime
 import java.time.LocalDate
 import androidx.compose.material3.ButtonDefaults
+import com.example.a0138_krona.ui.components.KronaList
 
 @Composable
 fun BloodPressureListScreen(
@@ -97,14 +98,7 @@ fun BloodPressureListScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
-        LazyColumn(
-            // Ruang bawah ditambah agar data terakhir tidak tertutup tombol Tambah.
-            contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-        ) {
+        KronaList(innerPadding) {
             item {
                 DateSearch(
                     uiState = uiState,
