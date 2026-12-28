@@ -3,7 +3,6 @@ package com.example.a0138_krona.ui.medicine
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -12,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.a0138_krona.data.remote.dto.MedicineStatus
 import com.example.a0138_krona.ui.components.DateField
+import com.example.a0138_krona.ui.components.KronaChip
 import com.example.a0138_krona.ui.components.KronaTextField
 
 // Isian yang sama untuk halaman tambah obat dan halaman detail obat.
@@ -81,10 +81,10 @@ fun MedicineFormFields(uiState: MedicineFormUiState, viewModel: MedicineFormView
     Text("Status", style = MaterialTheme.typography.titleMedium)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         MedicineStatus.entries.forEach { status ->
-            FilterChip(
+            KronaChip(
+                text = status.label,
                 selected = status == uiState.status,
                 onClick = { viewModel.onStatusChange(status) },
-                label = { Text(status.label) },
                 enabled = enabled,
             )
         }

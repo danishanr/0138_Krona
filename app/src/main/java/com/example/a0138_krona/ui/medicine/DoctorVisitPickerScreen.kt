@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.a0138_krona.R
 import com.example.a0138_krona.data.remote.dto.DoctorVisitDto
 import com.example.a0138_krona.ui.AppViewModelProvider
 import com.example.a0138_krona.ui.components.EmptyContent
@@ -74,7 +75,13 @@ fun DoctorVisitPickerScreen(
     }
 
     Scaffold(
-        topBar = { KronaTopBar(title = "Pilih Kontrol Dokter", onBackClick = onBackClick) },
+        topBar = {
+            KronaTopBar(
+                title = "Pilih Kontrol Dokter",
+                onBackClick = onBackClick,
+                image = R.drawable.img_stethoscope,
+            )
+        },
         bottomBar = {
             Column(
                 modifier = Modifier
@@ -148,6 +155,7 @@ private fun DoctorVisitOption(visit: DoctorVisitDto, isSelected: Boolean, onClic
         onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = colors.surface),
         border = BorderStroke(1.dp, if (isSelected) colors.primary else colors.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(

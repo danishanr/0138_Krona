@@ -22,9 +22,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.a0138_krona.R
 import com.example.a0138_krona.ui.AppViewModelProvider
 import com.example.a0138_krona.ui.components.DetailRow
 import com.example.a0138_krona.ui.components.KronaButton
+import com.example.a0138_krona.ui.components.KronaCard
 import com.example.a0138_krona.ui.components.KronaTopBar
 
 @Composable
@@ -49,7 +51,13 @@ fun MedicineFormScreen(
     }
 
     Scaffold(
-        topBar = { KronaTopBar(title = "Tambah Obat", onBackClick = onBackClick) },
+        topBar = {
+            KronaTopBar(
+                title = "Tambah Obat",
+                onBackClick = onBackClick,
+                image = R.drawable.img_pill,
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState, Modifier.imePadding()) },
     ) { innerPadding ->
         Column(
@@ -62,8 +70,10 @@ fun MedicineFormScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(20.dp),
         ) {
-            DetailRow("Kontrol dokter", kontrolDokter)
-            MedicineFormFields(uiState = uiState, viewModel = viewModel)
+            KronaCard {
+                DetailRow("Kontrol dokter", kontrolDokter)
+                MedicineFormFields(uiState = uiState, viewModel = viewModel)
+            }
             KronaButton(
                 text = "Simpan",
                 onClick = { viewModel.create(idKontrol) },

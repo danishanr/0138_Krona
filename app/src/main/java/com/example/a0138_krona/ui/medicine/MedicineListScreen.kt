@@ -1,22 +1,18 @@
 package com.example.a0138_krona.ui.medicine
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -32,22 +28,26 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.a0138_krona.R
 import com.example.a0138_krona.data.remote.dto.MedicineDto
 import com.example.a0138_krona.ui.AppViewModelProvider
 import com.example.a0138_krona.ui.components.DeleteDialog
 import com.example.a0138_krona.ui.components.EmptyContent
 import com.example.a0138_krona.ui.components.ErrorContent
+import com.example.a0138_krona.ui.components.HistoryCard
 import com.example.a0138_krona.ui.components.KronaButton
 import com.example.a0138_krona.ui.components.KronaList
 import com.example.a0138_krona.ui.components.KronaTextField
 import com.example.a0138_krona.ui.components.KronaTopBar
 import com.example.a0138_krona.ui.components.LoadingContent
+import com.example.a0138_krona.ui.components.SearchButton
 import com.example.a0138_krona.util.formatDate
 import com.example.a0138_krona.util.parseDate
 
@@ -96,12 +96,23 @@ fun MedicineListScreen(
     }
 
     Scaffold(
-        topBar = { KronaTopBar(title = "Obat", onBackClick = onBackClick) },
-        floatingActionButton = {
-            FloatingActionButton(onClick = onAddClick) {
-                Icon(Icons.Outlined.Add, contentDescription = "Tambah obat")
-            }
+        topBar = {
+            KronaTopBar(
+                title = "Obat",
+                onBackClick = onBackClick,
+                image = R.drawable.img_pill,
+            )
         },
+        floatingActionButton = {
+            KronaButton(
+                text = "Tambah",
+                onClick = onAddClick,
+                isLoading = false,
+                modifier = Modifier.padding(horizontal = 20.dp),
+                icon = Icons.Outlined.Add,
+            )
+        },
+        floatingActionButtonPosition = FabPosition.Center,
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         KronaList(innerPadding) {
@@ -128,21 +139,28 @@ private fun NameSearch(uiState: MedicineListUiState, viewModel: MedicineListView
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Cari berdasarkan nama", style = MaterialTheme.typography.titleMedium)
-        KronaTextField(
-            value = uiState.input,
-            onValueChange = viewModel::onInputChange,
-            label = "Nama obat",
-            error = uiState.inputError,
-            enabled = true,
-        )
-        KronaButton(
-            text = "Cari",
-            onClick = {
-                focusManager.clearFocus() // menutup keyboard agar hasil terlihat
-                viewModel.search()
-            },
-            isLoading = false,
-        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            KronaTextField(
+                value = uiState.input,
+                onValueChange = viewModel::onInputChange,
+                label = "Nama obat",
+                error = null,
+                enabled = true,
+                modifier = Modifier.weight(1f),
+            )
+            SearchButton(
+                onClick = {
+                    focusManager.clearFocus() // menutup keyboard agar hasil terlihat
+                    viewModel.search()
+                },
+            )
+        }
+        if (uiState.inputError != null) {
+            Text(uiState.inputError, color = MaterialTheme.colorScheme.error)
+        }
         if (uiState.activeSearch != null) {
             TextButton(onClick = viewModel::clearSearch, modifier = Modifier.fillMaxWidth()) {
                 Text("Tampilkan semua data")
@@ -195,36 +213,9 @@ private fun MedicineItem(
     onClick: () -> Unit,
     onDeleteClick: () -> Unit,
 ) {
-    Card(
+    HistoryCard(
         onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 4.dp, bottom = 16.dp)) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(top = 8.dp),
-            ) {
-                Text(item.namaObat, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    text = "${item.dosis}, ${item.frekuensi}",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Text(
-                    text = "Status: ${item.status.label}",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                item.kontrolDokter?.let { visit ->
-                    Text(
-                        text = "${visit.namaDokter}, ${formatDate(parseDate(visit.tanggal))}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+        trailing = {
             IconButton(onClick = onDeleteClick, enabled = !isDeleting) {
                 Icon(
                     imageVector = Icons.Outlined.Delete,
@@ -232,6 +223,32 @@ private fun MedicineItem(
                     tint = MaterialTheme.colorScheme.error,
                 )
             }
+        },
+    ) {
+        Text(item.namaObat, style = MaterialTheme.typography.titleMedium)
+        StatusTag(item.status.label)
+        Text(
+            text = "${item.dosis}, ${item.frekuensi}",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        item.kontrolDokter?.let { visit ->
+            Text(
+                text = "${visit.namaDokter}, ${formatDate(parseDate(visit.tanggal))}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
+}
+
+@Composable
+private fun StatusTag(status: String) {
+    Text(
+        text = status,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .border(1.dp, MaterialTheme.colorScheme.primary, CircleShape)
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+    )
 }
