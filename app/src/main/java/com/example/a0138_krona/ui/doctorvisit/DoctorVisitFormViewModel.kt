@@ -164,7 +164,6 @@ class DoctorVisitFormViewModel(private val repository: DoctorVisitRepository) : 
     private fun onlyDigits(value: String) = value.filter { it in '0'..'9' }.take(3)
 
     private companion object {
-        const val NAME_MAX_LENGTH = 100
         const val INVALID_MESSAGE = "Data tidak valid"
     }
 }

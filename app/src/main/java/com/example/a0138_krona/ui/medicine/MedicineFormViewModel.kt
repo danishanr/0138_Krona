@@ -180,19 +180,6 @@ class MedicineFormViewModel(private val repository: MedicineRepository) : ViewMo
         }
     }
 
-    private fun MutableMap<String, String>.checkText(
-        field: String,
-        label: String,
-        value: String,
-        maxLength: Int,
-    ) {
-        if (value.isBlank()) {
-            put(field, "$label wajib diisi")
-        } else if (value.trim().length > maxLength) {
-            put(field, "$label maksimal $maxLength karakter")
-        }
-    }
-
     private companion object {
         const val INVALID_MESSAGE = "Data tidak valid"
     }
