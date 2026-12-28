@@ -1,16 +1,11 @@
 package com.example.a0138_krona.ui.doctorvisit
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -26,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.a0138_krona.R
 import com.example.a0138_krona.data.remote.dto.DoctorVisitDto
 import com.example.a0138_krona.data.remote.dto.MedicineDto
 import com.example.a0138_krona.ui.AppViewModelProvider
@@ -33,6 +29,7 @@ import com.example.a0138_krona.ui.components.DeleteButton
 import com.example.a0138_krona.ui.components.DetailRow
 import com.example.a0138_krona.ui.components.ErrorContent
 import com.example.a0138_krona.ui.components.KronaButton
+import com.example.a0138_krona.ui.components.KronaCard
 import com.example.a0138_krona.ui.components.KronaTopBar
 import com.example.a0138_krona.ui.components.LoadingContent
 import com.example.a0138_krona.util.formatDate
@@ -74,7 +71,13 @@ fun DoctorVisitDetailScreen(
     }
 
     Scaffold(
-        topBar = { KronaTopBar(title = "Detail Kontrol Dokter", onBackClick = onBackClick) },
+        topBar = {
+            KronaTopBar(
+                title = "Detail Kontrol Dokter",
+                onBackClick = onBackClick,
+                image = R.drawable.img_stethoscope,
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         val modifier = Modifier.padding(innerPadding)
@@ -106,7 +109,7 @@ fun DoctorVisitDetailScreen(
 
 @Composable
 private fun DoctorVisitInfo(item: DoctorVisitDto) {
-    SectionCard {
+    KronaCard {
         Text(item.namaDokter, style = MaterialTheme.typography.titleLarge)
         HorizontalDivider()
         DetailRow("Tanggal kontrol", formatDate(parseDate(item.tanggal)))
@@ -118,7 +121,7 @@ private fun DoctorVisitInfo(item: DoctorVisitDto) {
 
 @Composable
 private fun MedicineInfo(medicines: List<MedicineDto>) {
-    SectionCard {
+    KronaCard {
         Text("Obat dari kontrol ini", style = MaterialTheme.typography.titleMedium)
         if (medicines.isEmpty()) {
             Text("Belum ada data obat", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -129,21 +132,6 @@ private fun MedicineInfo(medicines: List<MedicineDto>) {
                 value = "${medicine.dosis}, ${medicine.frekuensi} (${medicine.status.label})",
             )
         }
-    }
-}
-
-@Composable
-private fun SectionCard(content: @Composable ColumnScope.() -> Unit) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.padding(16.dp),
-            content = content,
-        )
     }
 }
 
