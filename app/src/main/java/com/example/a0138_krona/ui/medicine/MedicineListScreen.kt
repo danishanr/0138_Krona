@@ -47,6 +47,7 @@ import com.example.a0138_krona.ui.components.KronaList
 import com.example.a0138_krona.ui.components.KronaTextField
 import com.example.a0138_krona.ui.components.KronaTopBar
 import com.example.a0138_krona.ui.components.LoadingContent
+import com.example.a0138_krona.ui.components.PageNavigation
 import com.example.a0138_krona.ui.components.SearchButton
 import com.example.a0138_krona.util.formatDate
 import com.example.a0138_krona.util.parseDate
@@ -122,7 +123,7 @@ fun MedicineListScreen(
                     uiState = uiState,
                     onItemClick = onItemClick,
                     onDeleteClick = { idToDelete = it },
-                    onLoadMore = viewModel::loadNextPage,
+                    onPageChange = viewModel::changePage,
                 )
                 uiState.isLoading -> item { LoadingContent(Modifier.padding(24.dp)) }
                 error != null -> item { ErrorContent(error, onRetry = viewModel::loadFirstPage) }
@@ -169,12 +170,12 @@ private fun NameSearch(uiState: MedicineListUiState, viewModel: MedicineListView
     }
 }
 
-// Bagian LazyColumn yang berisi riwayat, pesan gagal, dan tombol halaman berikutnya.
+// Bagian LazyColumn yang berisi riwayat dan tombol pindah halaman.
 private fun LazyListScope.history(
     uiState: MedicineListUiState,
     onItemClick: (Int) -> Unit,
     onDeleteClick: (Int) -> Unit,
-    onLoadMore: () -> Unit,
+    onPageChange: (Int) -> Unit,
 ) {
     item {
         Row(
@@ -196,13 +197,8 @@ private fun LazyListScope.history(
             onDeleteClick = { onDeleteClick(item.idObat) },
         )
     }
-    if (uiState.error != null) {
-        item { Text(uiState.error, color = MaterialTheme.colorScheme.error) }
-    }
-    if (uiState.hasNextPage) {
-        item {
-            KronaButton("Muat lagi", onClick = onLoadMore, isLoading = uiState.isLoading)
-        }
+    if (uiState.totalPages > 1) {
+        item { PageNavigation(uiState.page, uiState.totalPages, onPageChange) }
     }
 }
 

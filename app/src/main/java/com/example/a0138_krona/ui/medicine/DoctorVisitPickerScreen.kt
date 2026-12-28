@@ -41,6 +41,7 @@ import com.example.a0138_krona.ui.components.ErrorContent
 import com.example.a0138_krona.ui.components.KronaButton
 import com.example.a0138_krona.ui.components.KronaTopBar
 import com.example.a0138_krona.ui.components.LoadingContent
+import com.example.a0138_krona.ui.components.PageNavigation
 import com.example.a0138_krona.ui.doctorvisit.DoctorVisitListViewModel
 import com.example.a0138_krona.util.formatDate
 import com.example.a0138_krona.util.parseDate
@@ -139,8 +140,8 @@ fun DoctorVisitPickerScreen(
                 error != null -> item {
                     ErrorContent(error, onRetry = viewModel::loadFirstPage)
                 }
-                uiState.hasNextPage -> item {
-                    KronaButton("Muat lagi", viewModel::loadNextPage, uiState.isLoading)
+                uiState.totalPages > 1 -> item {
+                    PageNavigation(uiState.page, uiState.totalPages, viewModel::changePage)
                 }
             }
         }

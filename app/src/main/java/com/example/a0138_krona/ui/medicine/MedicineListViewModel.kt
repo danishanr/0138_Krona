@@ -19,7 +19,7 @@ data class MedicineListUiState(
     val items: List<MedicineDto> = emptyList(),
     val total: Int = 0,
     val page: Int = 1,
-    val hasNextPage: Boolean = false,
+    val totalPages: Int = 1,
     val isLoading: Boolean = true,
     val error: String? = null,
     val isDeleting: Boolean = false,
@@ -53,8 +53,10 @@ class MedicineListViewModel(private val repository: MedicineRepository) : ViewMo
 
     fun loadFirstPage() = loadPage(1)
 
-    fun loadNextPage() {
-        if (!_uiState.value.isLoading) loadPage(_uiState.value.page + 1)
+    // Daftar lama dikosongkan, jadi layar hanya berisi data dari satu halaman.
+    fun changePage(page: Int) {
+        _uiState.update { it.copy(items = emptyList()) }
+        loadPage(page)
     }
 
     fun delete(id: Int) {
@@ -87,18 +89,16 @@ class MedicineListViewModel(private val repository: MedicineRepository) : ViewMo
         loadJob = viewModelScope.launch {
             val result = repository.getMedicines(page, _uiState.value.activeSearch)
             _uiState.update { state ->
-                // Halaman 1 mengganti daftar, halaman berikutnya menambah di bawahnya.
-                val oldItems = if (page == 1) emptyList() else state.items
                 when (result) {
                     is ApiResult.Success -> state.copy(
-                        items = oldItems + result.data.data,
+                        items = result.data.data,
                         total = result.data.meta.total,
                         page = page,
-                        hasNextPage = page < result.data.meta.totalPages,
+                        totalPages = result.data.meta.totalPages,
                         isLoading = false,
                     )
                     is ApiResult.Failure -> state.copy(
-                        items = oldItems,
+                        items = emptyList(),
                         isLoading = false,
                         error = result.error.message,
                     )

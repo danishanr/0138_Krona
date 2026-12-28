@@ -19,7 +19,7 @@ data class SymptomListUiState(
     val items: List<SymptomDto> = emptyList(),
     val total: Int = 0,
     val page: Int = 1,
-    val hasNextPage: Boolean = false,
+    val totalPages: Int = 1,
     val isLoading: Boolean = true,
     val error: String? = null,
 )
@@ -51,8 +51,10 @@ class SymptomListViewModel(private val repository: SymptomRepository) : ViewMode
 
     fun loadFirstPage() = loadPage(1)
 
-    fun loadNextPage() {
-        if (!_uiState.value.isLoading) loadPage(_uiState.value.page + 1)
+    // Daftar lama dikosongkan, jadi layar hanya berisi data dari satu halaman.
+    fun changePage(page: Int) {
+        _uiState.update { it.copy(items = emptyList()) }
+        loadPage(page)
     }
 
     private fun applySearch(search: String?) {
@@ -67,18 +69,16 @@ class SymptomListViewModel(private val repository: SymptomRepository) : ViewMode
         loadJob = viewModelScope.launch {
             val result = repository.getSymptoms(page, _uiState.value.activeSearch)
             _uiState.update { state ->
-                // Halaman 1 mengganti daftar, halaman berikutnya menambah di bawahnya.
-                val oldItems = if (page == 1) emptyList() else state.items
                 when (result) {
                     is ApiResult.Success -> state.copy(
-                        items = oldItems + result.data.data,
+                        items = result.data.data,
                         total = result.data.meta.total,
                         page = page,
-                        hasNextPage = page < result.data.meta.totalPages,
+                        totalPages = result.data.meta.totalPages,
                         isLoading = false,
                     )
                     is ApiResult.Failure -> state.copy(
-                        items = oldItems,
+                        items = emptyList(),
                         isLoading = false,
                         error = result.error.message,
                     )

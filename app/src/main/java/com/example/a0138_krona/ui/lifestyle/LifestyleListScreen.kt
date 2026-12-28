@@ -38,6 +38,7 @@ import com.example.a0138_krona.ui.components.KronaList
 import com.example.a0138_krona.ui.components.KronaTextField
 import com.example.a0138_krona.ui.components.KronaTopBar
 import com.example.a0138_krona.ui.components.LoadingContent
+import com.example.a0138_krona.ui.components.PageNavigation
 import com.example.a0138_krona.ui.components.SearchButton
 import com.example.a0138_krona.util.formatDateTime
 
@@ -93,7 +94,7 @@ fun LifestyleListScreen(
                 uiState.items.isNotEmpty() -> history(
                     uiState = uiState,
                     onItemClick = onItemClick,
-                    onLoadMore = viewModel::loadNextPage,
+                    onPageChange = viewModel::changePage,
                 )
                 uiState.isLoading -> item { LoadingContent(Modifier.padding(24.dp)) }
                 error != null -> item { ErrorContent(error, onRetry = viewModel::loadFirstPage) }
@@ -141,11 +142,11 @@ private fun LifestyleSearch(uiState: LifestyleListUiState, viewModel: LifestyleL
     }
 }
 
-// Bagian LazyColumn yang berisi riwayat, pesan gagal, dan tombol halaman berikutnya.
+// Bagian LazyColumn yang berisi riwayat dan tombol pindah halaman.
 private fun LazyListScope.history(
     uiState: LifestyleListUiState,
     onItemClick: (Int) -> Unit,
-    onLoadMore: () -> Unit,
+    onPageChange: (Int) -> Unit,
 ) {
     item {
         Row(
@@ -162,13 +163,8 @@ private fun LazyListScope.history(
     items(uiState.items, key = { it.idGayaHidup }) { item ->
         LifestyleItem(item = item, onClick = { onItemClick(item.idGayaHidup) })
     }
-    if (uiState.error != null) {
-        item { Text(uiState.error, color = MaterialTheme.colorScheme.error) }
-    }
-    if (uiState.hasNextPage) {
-        item {
-            KronaButton("Muat lagi", onClick = onLoadMore, isLoading = uiState.isLoading)
-        }
+    if (uiState.totalPages > 1) {
+        item { PageNavigation(uiState.page, uiState.totalPages, onPageChange) }
     }
 }
 
