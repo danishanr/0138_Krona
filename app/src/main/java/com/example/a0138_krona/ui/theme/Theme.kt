@@ -3,6 +3,7 @@ package com.example.a0138_krona.ui.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 
 private val KronaColorScheme = lightColorScheme(
     primary = Primary,
@@ -17,7 +18,8 @@ private val KronaColorScheme = lightColorScheme(
     onTertiary = Surface,
     tertiaryContainer = PrimaryContainer,
     onTertiaryContainer = OnPrimaryContainer,
-    background = Background,
+    // Latar Scaffold transparan supaya gradasi KronaBackground terlihat.
+    background = Color.Transparent,
     onBackground = TextPrimary,
     surface = Surface,
     onSurface = TextPrimary,
