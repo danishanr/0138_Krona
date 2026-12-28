@@ -1,15 +1,11 @@
 package com.example.a0138_krona.ui.symptom
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -25,12 +21,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.a0138_krona.R
 import com.example.a0138_krona.data.remote.dto.SymptomDto
 import com.example.a0138_krona.ui.AppViewModelProvider
 import com.example.a0138_krona.ui.components.DeleteButton
 import com.example.a0138_krona.ui.components.DetailRow
 import com.example.a0138_krona.ui.components.ErrorContent
 import com.example.a0138_krona.ui.components.KronaButton
+import com.example.a0138_krona.ui.components.KronaCard
 import com.example.a0138_krona.ui.components.KronaTopBar
 import com.example.a0138_krona.ui.components.LoadingContent
 import com.example.a0138_krona.util.formatDateTime
@@ -71,7 +69,13 @@ fun SymptomDetailScreen(
     }
 
     Scaffold(
-        topBar = { KronaTopBar(title = "Detail Gejala", onBackClick = onBackClick) },
+        topBar = {
+            KronaTopBar(
+                title = "Detail Gejala",
+                onBackClick = onBackClick,
+                image = R.drawable.img_thermometer,
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         val modifier = Modifier.padding(innerPadding)
@@ -102,20 +106,11 @@ fun SymptomDetailScreen(
 
 @Composable
 private fun SymptomInfo(item: SymptomDto) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.padding(16.dp),
-        ) {
-            Text(item.namaGejala, style = MaterialTheme.typography.titleLarge)
-            HorizontalDivider()
-            DetailRow("Tingkat keparahan", item.tingkatKeparahan.label)
-            DetailRow("Waktu pencatatan", formatDateTime(item.waktu))
-            DetailRow("Catatan", if (item.catatan.isNullOrBlank()) "Tidak ada catatan" else item.catatan)
-        }
+    KronaCard {
+        Text(item.namaGejala, style = MaterialTheme.typography.titleLarge)
+        HorizontalDivider()
+        DetailRow("Tingkat keparahan", item.tingkatKeparahan.label)
+        DetailRow("Waktu pencatatan", formatDateTime(item.waktu))
+        DetailRow("Catatan", if (item.catatan.isNullOrBlank()) "Tidak ada catatan" else item.catatan)
     }
 }

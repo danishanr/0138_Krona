@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -25,11 +24,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.a0138_krona.R
 import com.example.a0138_krona.data.remote.dto.Severity
 import com.example.a0138_krona.ui.AppViewModelProvider
 import com.example.a0138_krona.ui.components.DateField
 import com.example.a0138_krona.ui.components.ErrorContent
 import com.example.a0138_krona.ui.components.KronaButton
+import com.example.a0138_krona.ui.components.KronaCard
+import com.example.a0138_krona.ui.components.KronaChip
 import com.example.a0138_krona.ui.components.KronaTextField
 import com.example.a0138_krona.ui.components.KronaTopBar
 import com.example.a0138_krona.ui.components.LoadingContent
@@ -65,6 +67,7 @@ fun SymptomFormScreen(
             KronaTopBar(
                 title = if (id == null) "Tambah Gejala" else "Ubah Gejala",
                 onBackClick = onBackClick,
+                image = R.drawable.img_thermometer,
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState, Modifier.imePadding()) },
@@ -81,7 +84,9 @@ fun SymptomFormScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(20.dp),
             ) {
-                FormFields(uiState = uiState, viewModel = viewModel)
+                KronaCard {
+                    FormFields(uiState = uiState, viewModel = viewModel)
+                }
                 KronaButton(
                     text = "Simpan",
                     onClick = { viewModel.save(id) },
@@ -121,10 +126,10 @@ private fun FormFields(uiState: SymptomFormUiState, viewModel: SymptomFormViewMo
     Text("Tingkat keparahan", style = MaterialTheme.typography.titleMedium)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Severity.entries.forEach { severity ->
-            FilterChip(
+            KronaChip(
+                text = severity.label,
                 selected = severity == uiState.tingkatKeparahan,
                 onClick = { viewModel.onTingkatKeparahanChange(severity) },
-                label = { Text(severity.label) },
                 enabled = enabled,
             )
         }

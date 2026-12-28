@@ -1,22 +1,15 @@
 package com.example.a0138_krona.ui.symptom
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -27,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,15 +28,18 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.a0138_krona.R
 import com.example.a0138_krona.data.remote.dto.SymptomDto
 import com.example.a0138_krona.ui.AppViewModelProvider
 import com.example.a0138_krona.ui.components.EmptyContent
 import com.example.a0138_krona.ui.components.ErrorContent
+import com.example.a0138_krona.ui.components.HistoryCard
 import com.example.a0138_krona.ui.components.KronaButton
 import com.example.a0138_krona.ui.components.KronaList
 import com.example.a0138_krona.ui.components.KronaTextField
 import com.example.a0138_krona.ui.components.KronaTopBar
 import com.example.a0138_krona.ui.components.LoadingContent
+import com.example.a0138_krona.ui.components.SearchButton
 import com.example.a0138_krona.util.formatDateTime
 
 @Composable
@@ -72,12 +69,23 @@ fun SymptomListScreen(
     }
 
     Scaffold(
-        topBar = { KronaTopBar(title = "Gejala", onBackClick = onBackClick) },
-        floatingActionButton = {
-            FloatingActionButton(onClick = onAddClick) {
-                Icon(Icons.Outlined.Add, contentDescription = "Tambah gejala")
-            }
+        topBar = {
+            KronaTopBar(
+                title = "Gejala",
+                onBackClick = onBackClick,
+                image = R.drawable.img_thermometer,
+            )
         },
+        floatingActionButton = {
+            KronaButton(
+                text = "Tambah",
+                onClick = onAddClick,
+                isLoading = false,
+                modifier = Modifier.padding(horizontal = 20.dp),
+                icon = Icons.Outlined.Add,
+            )
+        },
+        floatingActionButtonPosition = FabPosition.Center,
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         KronaList(innerPadding) {
@@ -103,21 +111,28 @@ private fun NameSearch(uiState: SymptomListUiState, viewModel: SymptomListViewMo
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Cari berdasarkan nama", style = MaterialTheme.typography.titleMedium)
-        KronaTextField(
-            value = uiState.input,
-            onValueChange = viewModel::onInputChange,
-            label = "Nama gejala",
-            error = uiState.inputError,
-            enabled = true,
-        )
-        KronaButton(
-            text = "Cari",
-            onClick = {
-                focusManager.clearFocus() // menutup keyboard agar hasil terlihat
-                viewModel.search()
-            },
-            isLoading = false,
-        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            KronaTextField(
+                value = uiState.input,
+                onValueChange = viewModel::onInputChange,
+                label = "Nama gejala",
+                error = null,
+                enabled = true,
+                modifier = Modifier.weight(1f),
+            )
+            SearchButton(
+                onClick = {
+                    focusManager.clearFocus() // menutup keyboard agar hasil terlihat
+                    viewModel.search()
+                },
+            )
+        }
+        if (uiState.inputError != null) {
+            Text(uiState.inputError, color = MaterialTheme.colorScheme.error)
+        }
         if (uiState.activeSearch != null) {
             TextButton(onClick = viewModel::clearSearch, modifier = Modifier.fillMaxWidth()) {
                 Text("Tampilkan semua data")
@@ -159,34 +174,24 @@ private fun LazyListScope.history(
 
 @Composable
 private fun SymptomItem(item: SymptomDto, onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.padding(16.dp),
-        ) {
-            Text(item.namaGejala, style = MaterialTheme.typography.titleMedium)
+    HistoryCard(onClick = onClick) {
+        Text(item.namaGejala, style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = "Tingkat keparahan: ${item.tingkatKeparahan.label}",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+            text = formatDateTime(item.waktu),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (!item.catatan.isNullOrBlank()) {
             Text(
-                text = "Tingkat keparahan: ${item.tingkatKeparahan.label}",
+                text = item.catatan,
                 style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                text = formatDateTime(item.waktu),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (!item.catatan.isNullOrBlank()) {
-                Text(
-                    text = item.catatan,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
         }
     }
 }
