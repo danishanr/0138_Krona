@@ -1,15 +1,11 @@
 package com.example.a0138_krona.ui.lifestyle
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -25,12 +21,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.a0138_krona.R
 import com.example.a0138_krona.data.remote.dto.LifestyleDto
 import com.example.a0138_krona.ui.AppViewModelProvider
 import com.example.a0138_krona.ui.components.DeleteButton
 import com.example.a0138_krona.ui.components.DetailRow
 import com.example.a0138_krona.ui.components.ErrorContent
 import com.example.a0138_krona.ui.components.KronaButton
+import com.example.a0138_krona.ui.components.KronaCard
 import com.example.a0138_krona.ui.components.KronaTopBar
 import com.example.a0138_krona.ui.components.LoadingContent
 import com.example.a0138_krona.util.formatDateTime
@@ -71,7 +69,13 @@ fun LifestyleDetailScreen(
     }
 
     Scaffold(
-        topBar = { KronaTopBar(title = "Detail Gaya Hidup", onBackClick = onBackClick) },
+        topBar = {
+            KronaTopBar(
+                title = "Detail Gaya Hidup",
+                onBackClick = onBackClick,
+                image = R.drawable.img_shoe,
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         val modifier = Modifier.padding(innerPadding)
@@ -102,21 +106,12 @@ fun LifestyleDetailScreen(
 
 @Composable
 private fun LifestyleInfo(item: LifestyleDto) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.padding(16.dp),
-        ) {
-            Text(item.judul, style = MaterialTheme.typography.titleLarge)
-            HorizontalDivider()
-            DetailRow("Kategori", item.kategori.label)
-            DetailRow("Target", item.target ?: "Belum diisi")
-            DetailRow("Progres", item.nilai ?: "Belum diisi")
-            DetailRow("Waktu pelaksanaan", formatDateTime(item.waktu))
-        }
+    KronaCard {
+        Text(item.judul, style = MaterialTheme.typography.titleLarge)
+        HorizontalDivider()
+        DetailRow("Kategori", item.kategori.label)
+        DetailRow("Target", item.target ?: "Belum diisi")
+        DetailRow("Progres", item.nilai ?: "Belum diisi")
+        DetailRow("Waktu pelaksanaan", formatDateTime(item.waktu))
     }
 }
