@@ -9,12 +9,16 @@ import java.util.Locale
 
 private val indonesia = Locale.forLanguageTag("id-ID")
 private val dateFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", indonesia)
+private val fullDateFormatter = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", indonesia)
 private val shortDateFormatter = DateTimeFormatter.ofPattern("d MMM", indonesia)
 private val timeFormatter = DateTimeFormatter.ofPattern("HH.mm", indonesia)
 private val dateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy, HH.mm", indonesia)
 
 // Contoh hasil: "23 Des 2026".
 fun formatDate(date: LocalDate): String = date.format(dateFormatter)
+
+// Contoh hasil: "Senin, 28 Desember 2026", dipakai di Beranda.
+fun formatFullDate(date: LocalDate): String = date.format(fullDateFormatter)
 
 // Membaca tanggal dari API. Hanya 10 huruf pertama (YYYY-MM-DD) yang dipakai.
 fun parseDate(value: String): LocalDate = LocalDate.parse(value.take(10))
