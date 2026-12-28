@@ -3,9 +3,7 @@ package com.example.a0138_krona.ui.report
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,11 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.PictureAsPdf
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -29,24 +22,26 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.a0138_krona.R
 import com.example.a0138_krona.ui.AppViewModelProvider
 import com.example.a0138_krona.ui.components.DateField
 import com.example.a0138_krona.ui.components.EmptyContent
 import com.example.a0138_krona.ui.components.ErrorContent
+import com.example.a0138_krona.ui.components.HistoryCard
 import com.example.a0138_krona.ui.components.KronaButton
+import com.example.a0138_krona.ui.components.KronaCard
 import com.example.a0138_krona.ui.components.KronaTopBar
 import com.example.a0138_krona.ui.components.LoadingContent
 import com.example.a0138_krona.util.formatDateTime
-import kotlinx.coroutines.launch
 import java.io.File
 import java.time.Instant
+import kotlinx.coroutines.launch
 
 @Composable
 fun PdfReportScreen(
@@ -67,7 +62,13 @@ fun PdfReportScreen(
     }
 
     Scaffold(
-        topBar = { KronaTopBar(title = "Laporan PDF", onBackClick = onBackClick) },
+        topBar = {
+            KronaTopBar(
+                title = "Laporan PDF",
+                onBackClick = onBackClick,
+                image = R.drawable.img_clipboard,
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         when {
@@ -107,7 +108,7 @@ fun PdfReportScreen(
 
 @Composable
 private fun ExportForm(uiState: PdfReportUiState, viewModel: PdfReportViewModel) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    KronaCard {
         Text("Riwayat tekanan darah", style = MaterialTheme.typography.titleMedium)
         Text(
             text = "Kosongkan tanggal untuk memakai semua data.",
@@ -132,34 +133,16 @@ private fun ExportForm(uiState: PdfReportUiState, viewModel: PdfReportViewModel)
 
 @Composable
 private fun PdfItem(file: File, onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(16.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.PictureAsPdf,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = "Dibuat ${formatDateTime(Instant.ofEpochMilli(file.lastModified()).toString())}",
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Text(
-                    text = file.name,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+    HistoryCard(onClick = onClick) {
+        Text(
+            text = "Dibuat ${formatDateTime(Instant.ofEpochMilli(file.lastModified()).toString())}",
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Text(
+            text = file.name,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
