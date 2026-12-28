@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import com.example.a0138_krona.util.TextRule
+import com.example.a0138_krona.util.textError
 
 data class DoctorVisitFormUiState(
     val namaDokter: String = "",
@@ -140,11 +142,8 @@ class DoctorVisitFormViewModel(private val repository: DoctorVisitRepository) : 
         targetSistolik: Int?,
         targetDiastolik: Int?,
     ) = buildMap {
-        if (state.namaDokter.isBlank()) {
-            put("nama_dokter", "Nama dokter wajib diisi")
-        } else if (state.namaDokter.trim().length > NAME_MAX_LENGTH) {
-            put("nama_dokter", "Nama dokter maksimal $NAME_MAX_LENGTH karakter")
-        }
+        textError("Nama dokter", state.namaDokter, maxLength = 100, rule = TextRule.PERSON_NAME)
+            ?.let { put("nama_dokter", it) }
 
         if (targetSistolik != null && targetSistolik !in 40..300) {
             put("target_sistolik", "Target sistolik harus 40 sampai 300")

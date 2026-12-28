@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import com.example.a0138_krona.util.TextRule
+import com.example.a0138_krona.util.textError
 
 data class MedicineFormUiState(
     val item: MedicineDto? = null, // data tersimpan, hanya ada di halaman detail
@@ -165,10 +167,14 @@ class MedicineFormViewModel(private val repository: MedicineRepository) : ViewMo
     }
 
     private fun validate(state: MedicineFormUiState) = buildMap {
-        checkText("nama_obat", "Nama obat", state.namaObat, maxLength = 100)
-        checkText("dosis", "Dosis", state.dosis, maxLength = 100)
-        checkText("frekuensi", "Frekuensi", state.frekuensi, maxLength = 100)
-        checkText("aturan_penggunaan", "Aturan penggunaan", state.aturanPenggunaan, maxLength = 255)
+        textError("Nama obat", state.namaObat, maxLength = 100, rule = TextRule.ITEM_NAME)
+            ?.let { put("nama_obat", it) }
+        textError("Dosis", state.dosis, maxLength = 100, rule = TextRule.DOSAGE)
+            ?.let { put("dosis", it) }
+        textError("Frekuensi", state.frekuensi, maxLength = 100, rule = TextRule.DOSAGE)
+            ?.let { put("frekuensi", it) }
+        textError("Aturan penggunaan", state.aturanPenggunaan, maxLength = 255)
+            ?.let { put("aturan_penggunaan", it) }
         if (state.tanggalAkhir != null && state.tanggalAkhir < state.tanggalMulai) {
             put("tanggal_akhir", "Tanggal akhir tidak boleh sebelum tanggal mulai")
         }

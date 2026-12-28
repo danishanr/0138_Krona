@@ -17,6 +17,7 @@ import java.time.LocalTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
+import com.example.a0138_krona.util.futureTimeError
 
 data class BloodPressureFormUiState(
     val sistolik: String = "",
@@ -99,7 +100,7 @@ class BloodPressureFormViewModel(
 
         val sistolik = state.sistolik.toIntOrNull()
         val diastolik = state.diastolik.toIntOrNull()
-        val errors = validate(sistolik, diastolik, state.catatan)
+        val errors = validate(state, sistolik, diastolik)
 
         if (sistolik == null || diastolik == null || errors.isNotEmpty()) {
             _uiState.update { it.copy(errors = errors, message = INVALID_MESSAGE) }
@@ -137,7 +138,11 @@ class BloodPressureFormViewModel(
         }
     }
 
-    private fun validate(sistolik: Int?, diastolik: Int?, catatan: String) = buildMap {
+    private fun validate(
+        state: BloodPressureFormUiState,
+        sistolik: Int?,
+        diastolik: Int?,
+    ) = buildMap {
         if (sistolik == null) {
             put("sistolik", "Sistolik wajib diisi")
         } else if (sistolik !in 40..300) {
@@ -152,7 +157,9 @@ class BloodPressureFormViewModel(
             put("diastolik", "Diastolik harus lebih kecil dari sistolik")
         }
 
-        if (catatan.length > NOTE_MAX_LENGTH) {
+        futureTimeError(state.tanggal, state.jam)?.let { put("waktu", it) }
+
+        if (state.catatan.length > NOTE_MAX_LENGTH) {
             put("catatan", "Catatan maksimal $NOTE_MAX_LENGTH karakter")
         }
     }

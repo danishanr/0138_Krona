@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.example.a0138_krona.util.TextRule
+import com.example.a0138_krona.util.textError
 
 data class LifestyleFormUiState(
     val judul: String = "",
@@ -140,11 +142,8 @@ class LifestyleFormViewModel(private val repository: LifestyleRepository) : View
     }
 
     private fun validate(state: LifestyleFormUiState) = buildMap {
-        if (state.judul.isBlank()) {
-            put("judul", "Nama aktivitas wajib diisi")
-        } else if (state.judul.trim().length > 100) {
-            put("judul", "Nama aktivitas maksimal 100 karakter")
-        }
+        textError("Nama aktivitas", state.judul, maxLength = 100, rule = TextRule.ITEM_NAME)
+            ?.let { put("judul", it) }
         if (state.kategori == null) put("kategori", "Kategori wajib dipilih")
         if (state.target.trim().length > 255) put("target", "Target maksimal 255 karakter")
         if (state.nilai.trim().length > 100) put("nilai", "Progres maksimal 100 karakter")

@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.example.a0138_krona.util.TextRule
+import com.example.a0138_krona.util.textError
+import com.example.a0138_krona.util.validatePassword
 
 data class RegisterUiState(
     val nama: String = "",
@@ -93,9 +96,8 @@ class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel(
     }
 
     private fun validateNama(nama: String): String? = when {
-        nama.isEmpty() -> "Nama wajib diisi"
-        nama.length !in 2..100 -> "Nama harus 2 sampai 100 karakter"
-        else -> null
+        nama.length == 1 -> "Nama harus 2 sampai 100 karakter"
+        else -> textError("Nama", nama, maxLength = 100, rule = TextRule.PERSON_NAME)
     }
 
     private fun validateEmail(email: String): String? = when {
@@ -104,12 +106,7 @@ class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel(
         !EMAIL_REGEX.matches(email) -> "Format email tidak valid"
         else -> null
     }
-
-    private fun validatePassword(password: String): String? = when {
-        password.isEmpty() -> "Password wajib diisi"
-        password.length !in 8..72 -> "Password harus 8 sampai 72 karakter"
-        else -> null
-    }
+    
 
     private companion object {
         const val INVALID_MESSAGE = "Data pendaftaran tidak valid"

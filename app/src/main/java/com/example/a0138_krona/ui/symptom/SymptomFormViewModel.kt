@@ -18,6 +18,9 @@ import java.time.LocalTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
+import com.example.a0138_krona.util.TextRule
+import com.example.a0138_krona.util.futureTimeError
+import com.example.a0138_krona.util.textError
 
 data class SymptomFormUiState(
     val namaGejala: String = "",
@@ -136,21 +139,18 @@ class SymptomFormViewModel(private val repository: SymptomRepository) : ViewMode
     }
 
     private fun validate(state: SymptomFormUiState) = buildMap {
-        if (state.namaGejala.isBlank()) {
-            put("nama_gejala", "Nama gejala wajib diisi")
-        } else if (state.namaGejala.trim().length > NAME_MAX_LENGTH) {
-            put("nama_gejala", "Nama gejala maksimal $NAME_MAX_LENGTH karakter")
-        }
+        textError("Nama gejala", state.namaGejala, maxLength = 100, rule = TextRule.ITEM_NAME)
+            ?.let { put("nama_gejala", it) }
         if (state.tingkatKeparahan == null) {
             put("tingkat_keparahan", "Tingkat keparahan wajib dipilih")
         }
+        futureTimeError(state.tanggal, state.jam)?.let { put("waktu", it) }
         if (state.catatan.length > NOTE_MAX_LENGTH) {
             put("catatan", "Catatan maksimal $NOTE_MAX_LENGTH karakter")
         }
     }
 
     private companion object {
-        const val NAME_MAX_LENGTH = 100
         const val INVALID_MESSAGE = "Data tidak valid"
     }
 }
