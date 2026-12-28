@@ -36,7 +36,9 @@ class LifestyleListViewModel(private val repository: LifestyleRepository) : View
     private var loadJob: Job? = null
 
     fun onNameChange(value: String) {
-        _uiState.update { it.copy(input = it.input.copy(name = value), inputError = null) }
+        _uiState.update {
+            it.copy(input = it.input.copy(name = value.take(100)), inputError = null)
+        }
     }
 
     // Menekan kategori yang sedang terpilih akan membatalkan pilihannya.

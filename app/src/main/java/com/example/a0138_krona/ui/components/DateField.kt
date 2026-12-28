@@ -54,10 +54,11 @@ private fun KronaDatePickerDialog(
     onDateSelected: (LocalDate) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    // DatePicker menyimpan tanggal sebagai milidetik pada pukul 00.00 UTC.
+
     val state = rememberDatePickerState(
         initialSelectedDateMillis = initialDate
             ?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
+        yearRange = 2000..2100, // sama dengan batas tanggal di backend
     )
 
     DatePickerDialog(

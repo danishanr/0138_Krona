@@ -32,7 +32,7 @@ class SymptomListViewModel(private val repository: SymptomRepository) : ViewMode
     private var loadJob: Job? = null
 
     fun onInputChange(value: String) {
-        _uiState.update { it.copy(input = value, inputError = null) }
+        _uiState.update { it.copy(input = value.take(100), inputError = null) }
     }
 
     fun search() {
