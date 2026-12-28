@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +30,8 @@ fun PickerField(
             readOnly = true,
             enabled = enabled,
             singleLine = true,
+            textStyle = MaterialTheme.typography.bodyMedium,
+            colors = kronaFieldColors(),
             label = { Text(label) },
             // Ikon hanya tampil saat kosong, agar isi tidak terpotong di layar sempit.
             trailingIcon = if (value.isEmpty()) {
