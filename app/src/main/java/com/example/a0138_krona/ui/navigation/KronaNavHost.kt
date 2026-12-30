@@ -15,7 +15,6 @@ import com.example.a0138_krona.ui.auth.RegisterScreen
 import com.example.a0138_krona.ui.bloodpressure.BloodPressureDetailScreen
 import com.example.a0138_krona.ui.bloodpressure.BloodPressureFormScreen
 import com.example.a0138_krona.ui.bloodpressure.BloodPressureListScreen
-import com.example.a0138_krona.ui.components.LoadingContent
 import com.example.a0138_krona.ui.home.HomeScreen
 import com.example.a0138_krona.ui.session.SessionViewModel
 import kotlinx.serialization.Serializable
@@ -36,6 +35,12 @@ import com.example.a0138_krona.util.parseDate
 import com.example.a0138_krona.ui.lifestyle.LifestyleDetailScreen
 import com.example.a0138_krona.ui.lifestyle.LifestyleFormScreen
 import com.example.a0138_krona.ui.lifestyle.LifestyleListScreen
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.example.a0138_krona.ui.splash.SplashScreen
+import kotlinx.coroutines.delay
 
 @Serializable
 data object LoginRoute
@@ -59,6 +64,7 @@ data class BloodPressureDetailRoute(val id: Int)
 @Serializable
 data object BloodPressureStatsRoute
 private const val MESSAGE_KEY = "message"
+private const val SPLASH_DURATION_MS = 1500L
 
 @Serializable
 data object PdfReportRoute
@@ -110,8 +116,14 @@ fun KronaNavHost(
     val isLoggedIn by sessionViewModel.isLoggedIn.collectAsStateWithLifecycle()
     val navController = rememberNavController()
 
-    if (isLoggedIn == null) {
-        LoadingContent()
+    // Layar pembuka tampil 1,5 detik, atau sampai status login selesai dibaca.
+    var isSplashDone by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(SPLASH_DURATION_MS)
+        isSplashDone = true
+    }
+    if (isLoggedIn == null || !isSplashDone) {
+        SplashScreen()
         return
     }
 
