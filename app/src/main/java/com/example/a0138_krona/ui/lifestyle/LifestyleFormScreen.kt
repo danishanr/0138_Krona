@@ -146,7 +146,14 @@ private fun FormFields(uiState: LifestyleFormUiState, viewModel: LifestyleFormVi
 
     Text("Waktu pelaksanaan", style = MaterialTheme.typography.titleMedium)
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        DateField("Tanggal", uiState.tanggal, viewModel::onTanggalChange, Modifier.weight(1f), enabled)
+        DateField(
+            label = "Tanggal",
+            value = uiState.tanggal,
+            onValueChange = viewModel::onTanggalChange,
+            modifier = Modifier.weight(1f),
+            enabled = enabled,
+            allowFuture = true, // aktivitas boleh berupa rencana
+        )
         TimeField("Jam", uiState.jam, viewModel::onJamChange, Modifier.weight(1f), enabled)
     }
     errors["waktu"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }

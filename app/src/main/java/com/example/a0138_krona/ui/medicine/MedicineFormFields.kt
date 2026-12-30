@@ -57,6 +57,7 @@ fun MedicineFormFields(uiState: MedicineFormUiState, viewModel: MedicineFormView
             onValueChange = viewModel::onTanggalMulaiChange,
             modifier = Modifier.weight(1f),
             enabled = enabled,
+            allowFuture = true,
         )
         DateField(
             label = "Akhir",
@@ -64,6 +65,7 @@ fun MedicineFormFields(uiState: MedicineFormUiState, viewModel: MedicineFormView
             onValueChange = viewModel::onTanggalAkhirChange,
             modifier = Modifier.weight(1f),
             enabled = enabled,
+            allowFuture = true,
         )
     }
     errors["tanggal_mulai"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
