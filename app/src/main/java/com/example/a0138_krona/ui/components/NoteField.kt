@@ -6,7 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
-const val NOTE_MAX_LENGTH = 2000
+const val NOTE_MAX_LENGTH = 250
 
 @Composable
 fun NoteField(
