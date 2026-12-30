@@ -2,7 +2,6 @@ package com.example.a0138_krona.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -16,14 +15,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import com.example.a0138_krona.ui.theme.FeatureEnd
-import com.example.a0138_krona.ui.theme.FeatureStart
 
-// Kartu ungu untuk informasi utama: tulisan di kiri, gambar di kanan.
+// Kartu ungu muda untuk informasi utama: tulisan di kiri, gambar di kanan.
 @Composable
 fun FeatureCard(
     @DrawableRes image: Int,
@@ -32,15 +27,10 @@ fun FeatureCard(
 ) {
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         ),
-        modifier = modifier
-            .fillMaxWidth()
-            .background(
-                brush = Brush.horizontalGradient(listOf(FeatureStart, FeatureEnd)),
-                shape = MaterialTheme.shapes.medium,
-            ),
+        modifier = modifier.fillMaxWidth(),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

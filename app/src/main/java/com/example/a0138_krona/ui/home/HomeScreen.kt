@@ -14,7 +14,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -102,7 +101,6 @@ private fun HomeHeader(nama: String?, isLoggingOut: Boolean, onLogoutClick: () -
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = Color.White)
         IconButton(
             onClick = onLogoutClick,
             enabled = !isLoggingOut,

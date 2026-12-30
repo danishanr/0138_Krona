@@ -12,19 +12,20 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
-import com.example.a0138_krona.ui.theme.GradientBlue
-import com.example.a0138_krona.ui.theme.GradientCyan
-import com.example.a0138_krona.ui.theme.GradientPurple
+import com.example.a0138_krona.ui.theme.Background
+import com.example.a0138_krona.ui.theme.GlowBlue
+import com.example.a0138_krona.ui.theme.GlowLilac
 
-// Latar gradasi yang dipakai semua layar.
+// Latar lembut yang dipakai semua layar.
 @Composable
 fun KronaBackground(content: @Composable () -> Unit) {
     Box {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            // Tiga cahaya warna dari pojok layar.
-            drawGlow(GradientPurple, center = Offset(size.width, 0f), radius = size.width * 1.1f)
-            drawGlow(GradientCyan, center = Offset(0f, size.height), radius = size.width * 0.8f)
-            drawGlow(GradientBlue, center = Offset(size.width, size.height), radius = size.width * 0.8f)
+            drawRect(Background)
+
+            // Dua cahaya lembut: ungu di kanan atas dan biru di kiri bawah.
+            drawGlow(GlowLilac, center = Offset(size.width, 0f), radius = size.width * 1.1f)
+            drawGlow(GlowBlue, center = Offset(0f, size.height), radius = size.width * 0.8f)
 
             // Dua garis orbit di kanan atas.
             drawCircle(

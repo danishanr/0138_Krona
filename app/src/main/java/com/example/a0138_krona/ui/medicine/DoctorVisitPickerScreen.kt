@@ -156,7 +156,6 @@ private fun DoctorVisitOption(visit: DoctorVisitDto, isSelected: Boolean, onClic
         onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = colors.surface),
         border = BorderStroke(1.dp, if (isSelected) colors.primary else colors.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(

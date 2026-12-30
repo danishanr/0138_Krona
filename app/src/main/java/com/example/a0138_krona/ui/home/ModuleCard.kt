@@ -37,7 +37,6 @@ fun ModuleCard(menu: ModuleMenu, modifier: Modifier = Modifier) {
                 contentColor = MaterialTheme.colorScheme.onSurface,
             ),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 24.dp),

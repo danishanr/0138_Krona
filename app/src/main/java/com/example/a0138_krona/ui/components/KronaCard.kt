@@ -22,7 +22,6 @@ fun KronaCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
             contentColor = MaterialTheme.colorScheme.onSurface,
         ),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(

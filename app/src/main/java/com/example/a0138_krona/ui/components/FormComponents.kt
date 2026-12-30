@@ -13,7 +13,6 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,16 +26,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.example.a0138_krona.ui.theme.ButtonEnd
 import com.example.a0138_krona.ui.theme.ButtonShape
-import com.example.a0138_krona.ui.theme.ButtonStart
 
 @Composable
 fun KronaTextField(
@@ -115,8 +110,7 @@ fun KronaPasswordField(
     )
 }
 
-// Tombol utama dengan gradasi ungu. Warna bawaan Button dibuat transparan
-// supaya gradasi dari Modifier.background terlihat.
+// Tombol utama untuk Simpan, Tambah, Masuk, dan Ubah.
 @Composable
 fun KronaButton(
     text: String,
@@ -129,18 +123,12 @@ fun KronaButton(
         onClick = onClick,
         enabled = !isLoading,
         shape = ButtonShape,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = Color.Transparent,
-            disabledContainerColor = Color.Transparent,
-        ),
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp)
-            .background(Brush.horizontalGradient(listOf(ButtonStart, ButtonEnd)), ButtonShape),
+            .height(56.dp),
     ) {
         if (isLoading) {
             CircularProgressIndicator(
-                color = MaterialTheme.colorScheme.onPrimary,
                 strokeWidth = 2.dp,
                 modifier = Modifier.size(24.dp),
             )
@@ -161,7 +149,7 @@ fun SearchButton(onClick: () -> Unit) {
         onClick = onClick,
         modifier = Modifier
             .size(56.dp)
-            .background(Brush.horizontalGradient(listOf(ButtonStart, ButtonEnd)), CircleShape),
+            .background(MaterialTheme.colorScheme.primary, CircleShape),
     ) {
         Icon(
             imageVector = Icons.Outlined.Search,
