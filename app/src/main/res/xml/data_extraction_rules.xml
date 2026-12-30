@@ -4,10 +4,16 @@
         <exclude
             domain="file"
             path="datastore/auth_tokens.preferences_pb" />
+        <exclude
+            domain="file"
+            path="pdf/" />
     </cloud-backup>
     <device-transfer>
         <exclude
             domain="file"
             path="datastore/auth_tokens.preferences_pb" />
+        <exclude
+            domain="file"
+            path="pdf/" />
     </device-transfer>
 </data-extraction-rules>
