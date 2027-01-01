@@ -7,6 +7,7 @@ import com.example.a0138_krona.data.remote.ApiResult
 import com.example.a0138_krona.data.repository.BloodPressureInput
 import com.example.a0138_krona.data.repository.BloodPressureRepository
 import com.example.a0138_krona.ui.components.NOTE_MAX_LENGTH
+import com.example.a0138_krona.util.futureTimeError
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,7 +18,6 @@ import java.time.LocalTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
-import com.example.a0138_krona.util.futureTimeError
 
 data class BloodPressureFormUiState(
     val sistolik: String = "",
@@ -31,7 +31,26 @@ data class BloodPressureFormUiState(
     val isLoading: Boolean = false,
     val isSaved: Boolean = false,
     val message: String? = null,
-)
+) {
+    // Hanya pengingat untuk memeriksa angka, bukan diagnosis. Data tetap bisa disimpan.
+    val readingReminder: String?
+        get() {
+            val sis = sistolik.toIntOrNull() ?: 0
+            val dia = diastolik.toIntOrNull() ?: 0
+            return when {
+                sis > 180 || dia > 120 -> HIGH_REMINDER
+                sis in 40..89 || dia in 30..59 -> LOW_REMINDER
+                else -> null
+            }
+        }
+}
+
+private const val HIGH_REMINDER =
+    "Periksa kembali angka pada alat ukur. Jika sudah benar, istirahat lalu ukur ulang. " +
+        "Jika tetap tinggi atau Anda merasa tidak sehat, segera hubungi tenaga kesehatan."
+private const val LOW_REMINDER =
+    "Periksa kembali angka pada alat ukur. Jika sudah benar dan Anda merasa tidak sehat, " +
+        "segera hubungi tenaga kesehatan."
 
 class BloodPressureFormViewModel(
     private val repository: BloodPressureRepository,

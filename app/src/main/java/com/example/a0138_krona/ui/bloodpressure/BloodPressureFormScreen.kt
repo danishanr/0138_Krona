@@ -136,6 +136,10 @@ private fun FormFields(uiState: BloodPressureFormUiState, viewModel: BloodPressu
         )
     }
 
+    uiState.readingReminder?.let {
+        Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+    }
+
     Text("Waktu pengukuran", style = MaterialTheme.typography.titleMedium)
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         DateField("Tanggal", uiState.tanggal, viewModel::onTanggalChange, Modifier.weight(1f), enabled)
