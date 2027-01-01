@@ -103,9 +103,11 @@ Riwayat menampilkan maksimal 20 data dalam satu halaman sesuai SRS 5.1.
 | Data | Aturan |
 | --- | --- |
 | Password | 8 sampai 72 karakter, mengandung huruf dan angka |
-| Tekanan darah | Sistolik 40 sampai 300, diastolik 30 sampai 200, dan diastolik lebih kecil dari sistolik |
+| Tekanan darah | Sistolik 40 sampai 300, diastolik 30 sampai 200, dan diastolik lebih kecil dari sistolik. Di atas 180/120 atau di bawah 90/60 muncul pengingat untuk memeriksa kembali angka |
+| Email | Format harus valid, maksimal 100 karakter, dan belum terdaftar |
 | Nama | Wajib diisi, harus mengandung huruf, dan menolak karakter khusus seperti `@ # < >` |
 | Waktu pencatatan | Tidak boleh di masa depan |
+| Dosis, frekuensi, dan aturan obat | Wajib diisi dan harus mengandung huruf, misalnya `5 mg` atau `1x sehari` |
 | Tanggal obat | Tanggal akhir tidak boleh sebelum tanggal mulai |
 | Catatan | Opsional, maksimal 250 karakter |
 | Data ganda | Ditolak oleh server dan pesannya ditampilkan di aplikasi |

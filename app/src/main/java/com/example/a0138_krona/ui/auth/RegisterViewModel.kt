@@ -5,14 +5,14 @@ import androidx.lifecycle.viewModelScope
 import com.example.a0138_krona.data.remote.ApiError
 import com.example.a0138_krona.data.remote.ApiResult
 import com.example.a0138_krona.data.repository.AuthRepository
+import com.example.a0138_krona.util.TextRule
+import com.example.a0138_krona.util.textError
+import com.example.a0138_krona.util.validatePassword
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import com.example.a0138_krona.util.TextRule
-import com.example.a0138_krona.util.textError
-import com.example.a0138_krona.util.validatePassword
 
 data class RegisterUiState(
     val nama: String = "",
@@ -102,11 +102,10 @@ class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel(
 
     private fun validateEmail(email: String): String? = when {
         email.isEmpty() -> "Email wajib diisi"
-        email.length > 150 -> "Email maksimal 150 karakter"
+        email.length > 100 -> "Email maksimal 100 karakter"
         !EMAIL_REGEX.matches(email) -> "Format email tidak valid"
         else -> null
     }
-    
 
     private companion object {
         const val INVALID_MESSAGE = "Data pendaftaran tidak valid"

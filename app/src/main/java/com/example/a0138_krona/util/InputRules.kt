@@ -18,8 +18,12 @@ enum class TextRule(val pattern: Regex, val message: String) {
         "harus mengandung huruf, tanpa karakter khusus seperti @ # < >",
     ),
     DOSAGE(
-        Regex("""^(?=.*[\p{L}\p{N}])[\p{L}\p{M}\p{N} .,:()/+%×\-]+$"""),
-        "hanya boleh berisi huruf, angka, dan tanda . , : ( ) / + % -",
+        Regex("""^(?=.*[\p{L}×])[\p{L}\p{M}\p{N} .,:()/+%×\-]+$"""),
+        "harus mengandung huruf tanpa karakter khusus, misalnya 5 mg atau 1x sehari",
+    ),
+    INSTRUCTION(
+        Regex("""[\s\S]*\p{L}[\s\S]*"""),
+        "harus mengandung huruf",
     ),
 }
 

@@ -8,15 +8,15 @@ import com.example.a0138_krona.data.remote.dto.MedicineDto
 import com.example.a0138_krona.data.remote.dto.MedicineStatus
 import com.example.a0138_krona.data.repository.MedicineInput
 import com.example.a0138_krona.data.repository.MedicineRepository
+import com.example.a0138_krona.util.TextRule
 import com.example.a0138_krona.util.parseDate
+import com.example.a0138_krona.util.textError
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import com.example.a0138_krona.util.TextRule
-import com.example.a0138_krona.util.textError
 
 data class MedicineFormUiState(
     val item: MedicineDto? = null, // data tersimpan, hanya ada di halaman detail
@@ -173,7 +173,7 @@ class MedicineFormViewModel(private val repository: MedicineRepository) : ViewMo
             ?.let { put("dosis", it) }
         textError("Frekuensi", state.frekuensi, maxLength = 100, rule = TextRule.DOSAGE)
             ?.let { put("frekuensi", it) }
-        textError("Aturan penggunaan", state.aturanPenggunaan, maxLength = 255)
+        textError("Aturan penggunaan", state.aturanPenggunaan, maxLength = 255, rule = TextRule.INSTRUCTION)
             ?.let { put("aturan_penggunaan", it) }
         if (state.tanggalAkhir != null && state.tanggalAkhir < state.tanggalMulai) {
             put("tanggal_akhir", "Tanggal akhir tidak boleh sebelum tanggal mulai")
