@@ -47,8 +47,8 @@ fun HomeScreen(
     val menus = listOf(
         ModuleMenu("Tekanan Darah", "Hasil ukur", R.drawable.img_heart, onBloodPressureClick),
         ModuleMenu("Gejala", "Keluhan harian", R.drawable.img_thermometer, onSymptomClick),
-        ModuleMenu("Kontrol Dokter", "Riwayat kunjungan", R.drawable.img_stethoscope, onDoctorVisitClick),
         ModuleMenu("Obat", "Resep dokter", R.drawable.img_pill, onMedicineClick),
+        ModuleMenu("Kontrol Dokter", "Riwayat kunjungan", R.drawable.img_stethoscope, onDoctorVisitClick),
         ModuleMenu("Gaya Hidup", "Kebiasaan sehat", R.drawable.img_shoe, onLifestyleClick),
         ModuleMenu("Laporan PDF", "Rekap catatan", R.drawable.img_clipboard, onPdfReportClick),
     )
